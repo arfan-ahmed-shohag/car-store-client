@@ -46,6 +46,19 @@ export const authApi = baseApi.injectEndpoints({
       query: () => ({ url: "/uploads/avatar-signature", method: "GET" }),
       transformResponse: (response: ApiEnvelope<UploadSignature>) => response.data,
     }),
+    /** Always succeeds with the same message, whether or not the email has an account. */
+    forgotPassword: builder.mutation<string, { email: string }>({
+      query: (body) => ({ url: "/auth/forgot-password", method: "POST", body }),
+      transformResponse: (response: ApiEnvelope<null>) => response.message,
+    }),
+    verifyResetToken: builder.query<boolean, string>({
+      query: (token) => ({ url: "/auth/reset-password/verify", method: "POST", body: { token } }),
+      transformResponse: (response: ApiEnvelope<{ valid: boolean }>) => response.data.valid,
+    }),
+    resetPassword: builder.mutation<string, { token: string; password: string; confirmPassword: string }>({
+      query: (body) => ({ url: "/auth/reset-password", method: "POST", body }),
+      transformResponse: (response: ApiEnvelope<null>) => response.message,
+    }),
   }),
 });
 
@@ -57,4 +70,7 @@ export const {
   useChangePasswordMutation,
   useUpdateMeMutation,
   useGetAvatarSignatureMutation,
+  useForgotPasswordMutation,
+  useVerifyResetTokenQuery,
+  useResetPasswordMutation,
 } = authApi;
