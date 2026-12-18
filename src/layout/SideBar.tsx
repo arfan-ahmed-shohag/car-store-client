@@ -1,6 +1,5 @@
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
-import { ArrowUpRight, CarFront, ChevronRight, LogOut, ShieldCheck, X } from "lucide-react";
-import { toast } from "sonner";
+import { ArrowUpRight, CarFront, ChevronRight, Loader2, LogOut, ShieldCheck, X } from "lucide-react";
 import type { MouseEvent } from "react";
 import { user } from "../redux/fetchers/auth/authSlice";
 import { useLogout } from "../redux/fetchers/auth/useLogout";
@@ -16,7 +15,7 @@ interface SideBarProps {
 
 const SideBar = ({ collapsed = false, mobile = false, onNavigate }: SideBarProps) => {
   const currentUser = useAppSelector(user);
-  const logout = useLogout();
+  const { logout, loggingOut } = useLogout();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const role = currentUser?.role;
@@ -31,9 +30,9 @@ const SideBar = ({ collapsed = false, mobile = false, onNavigate }: SideBarProps
   };
 
   const handleLogout = async () => {
+    // Keep the (mobile) sidebar open until the request ends, so the button's progress stays visible.
+    if (!(await logout())) return;
     onNavigate?.();
-    await logout();
-    toast.success("Logout Successfully!");
     navigate("/login", { replace: true });
   };
 
@@ -87,8 +86,8 @@ const SideBar = ({ collapsed = false, mobile = false, onNavigate }: SideBarProps
           <span className="dashboard-sidebar__avatar" aria-hidden="true">{initials}</span>
           <div><p>{currentUser?.email}</p><span>{isAdmin ? <><ShieldCheck aria-hidden="true" />Administrator</> : "Personal account"}</span></div>
         </div>
-        <button type="button" className="dashboard-sidebar__logout" onClick={handleLogout} aria-label="Log out" title={collapsed ? "Log out" : undefined}>
-          <LogOut aria-hidden="true" /><span>Log out</span>
+        <button type="button" className="dashboard-sidebar__logout" onClick={handleLogout} disabled={loggingOut} aria-busy={loggingOut} aria-label={loggingOut ? "Logging out" : "Log out"} title={collapsed ? (loggingOut ? "Logging out…" : "Log out") : undefined}>
+          {loggingOut ? <Loader2 className="dashboard-sidebar__spin" aria-hidden="true" /> : <LogOut aria-hidden="true" />}<span>{loggingOut ? "Logging out…" : "Log out"}</span>
         </button>
       </div>
     </aside>
