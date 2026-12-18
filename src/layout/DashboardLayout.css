@@ -71,6 +71,10 @@
 .dashboard-sidebar__logout svg { width: 18px; height: 18px; flex-shrink: 0; }
 .dashboard-sidebar__website:hover,
 .dashboard-sidebar__logout:hover { background: rgb(255 255 255 / 5%); color: #f99a52; }
+.dashboard-sidebar__logout:disabled { color: #f99a52; cursor: progress; opacity: 0.8; }
+.dashboard-sidebar__logout:disabled:hover { background: none; }
+.dashboard-sidebar__spin { animation: dashboard-sidebar-spin 0.9s linear infinite; }
+@keyframes dashboard-sidebar-spin { to { transform: rotate(360deg); } }
 .dashboard-sidebar__account { display: flex; min-width: 0; align-items: center; gap: 10px; margin-top: 12px; border-top: 1px solid rgb(255 255 255 / 8%); padding: 18px 8px 12px; }
 .dashboard-sidebar__avatar { display: inline-flex; width: 36px; height: 36px; flex-shrink: 0; align-items: center; justify-content: center; border: 1px solid rgb(245 124 31 / 25%); border-radius: 50%; background: rgb(245 124 31 / 10%); color: #ffad70; font-size: 11px; line-height: 18px; }
 .dashboard-sidebar__account > div { min-width: 0; }
