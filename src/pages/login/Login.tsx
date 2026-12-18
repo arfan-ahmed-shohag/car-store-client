@@ -7,8 +7,8 @@ import { TbFidgetSpinner } from "react-icons/tb";
 import { ArrowRight, CarFront, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { Button } from "../../components/ui/button";
 import { useAppDispatch } from "../../redux/hooks";
-import { setUser } from "../../redux/fetchers/auth/authSlice";
-import { decodeToken } from "../../utils/jwtDecode";
+import { setCredentials } from "../../redux/fetchers/auth/authSlice";
+import { apiErrorMessage } from "../../redux/api/baseApi";
 import "./Login.css";
 
 const Login = () => {
@@ -20,36 +20,27 @@ const Login = () => {
 
   const [login, { isLoading }] = useLoginMutation();
 
+  // Demo accounts come from env, so no real credentials are shipped in the bundle by default.
   const demoCredential = {
-    admin: {
-      email: "anomious313@gmail.com",
-      password: "Arfan@gmail.com"
-    },
-    user: {
-      email: "anomious3@gmail.com",
-      password: "Arfan@gmail.com"
-    }
-  }
+    admin: { email: import.meta.env.VITE_DEMO_ADMIN_EMAIL as string | undefined, password: import.meta.env.VITE_DEMO_ADMIN_PASSWORD as string | undefined },
+    user: { email: import.meta.env.VITE_DEMO_USER_EMAIL as string | undefined, password: import.meta.env.VITE_DEMO_USER_PASSWORD as string | undefined },
+  };
+  const hasDemo = (role: "admin" | "user") => Boolean(demoCredential[role].email && demoCredential[role].password);
 
   const fillDemo = (role: "admin" | "user") => {
-    setValue("email", demoCredential[role].email)
-    setValue("password", demoCredential[role].password)
-  }
+    setValue("email", demoCredential[role].email ?? "");
+    setValue("password", demoCredential[role].password ?? "");
+  };
 
   const onSubmit: SubmitHandler<FieldValues> = async (formData) => {
     try {
-      const res = await login(formData).unwrap();
-      console.log(res)
-
-      if (res?.success) {
-        toast.success(res?.message);
-        const user = decodeToken(res?.data?.token);
-        dispatch(setUser({ user, token: res?.data?.token }));
-        navigate(location.state?.from || "/")
-      }
+      const session = await login({ email: String(formData.email ?? ""), password: String(formData.password ?? "") }).unwrap();
+      dispatch(setCredentials(session));
+      toast.success(`Welcome back, ${session.user.firstName}!`);
+      const from = location.state?.from;
+      navigate(typeof from === "string" ? from : from?.pathname ?? "/", { replace: true });
     } catch (err) {
-      const error = err as { data?: { errorMessage?: string } };
-      toast.error(error?.data?.errorMessage ?? 'Something went wrong');
+      toast.error(apiErrorMessage(err, "We couldn't sign you in. Please try again."));
     }
   };
 
@@ -113,17 +104,17 @@ const Login = () => {
                 </p>
               </form>
 
-              <div className="login-demo">
+              {(hasDemo("user") || hasDemo("admin")) && <div className="login-demo">
                 <p className="login-demo__label">Explore with a demo account</p>
                 <div className="login-demo__buttons">
-                  <Button type="button" variant="outline" className="login-demo__button" onClick={() => fillDemo("user")}>
+                  {hasDemo("user") && <Button type="button" variant="outline" className="login-demo__button" onClick={() => fillDemo("user")}>
                     <UserRound aria-hidden="true" /> User Credential
-                  </Button>
-                  <Button type="button" variant="outline" className="login-demo__button" onClick={() => fillDemo("admin")}>
+                  </Button>}
+                  {hasDemo("admin") && <Button type="button" variant="outline" className="login-demo__button" onClick={() => fillDemo("admin")}>
                     <ShieldCheck aria-hidden="true" /> Admin Credential
-                  </Button>
+                  </Button>}
                 </div>
-              </div>
+              </div>}
             </div>
           </div>
         </div>

@@ -2,8 +2,9 @@ import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { ArrowUpRight, CarFront, ChevronRight, LogOut, ShieldCheck, X } from "lucide-react";
 import { toast } from "react-toastify";
 import type { MouseEvent } from "react";
-import { logOut, user } from "../redux/fetchers/auth/authSlice";
-import { useAppDispatch, useAppSelector } from "../redux/hooks";
+import { user } from "../redux/fetchers/auth/authSlice";
+import { useLogout } from "../redux/fetchers/auth/useLogout";
+import { useAppSelector } from "../redux/hooks";
 import BrandLogo from "../pages/shared/BrandLogo";
 import { getDashboardNavigation } from "./dashboardNavigation";
 
@@ -15,13 +16,13 @@ interface SideBarProps {
 
 const SideBar = ({ collapsed = false, mobile = false, onNavigate }: SideBarProps) => {
   const currentUser = useAppSelector(user);
-  const dispatch = useAppDispatch();
+  const logout = useLogout();
   const navigate = useNavigate();
   const { pathname } = useLocation();
   const role = currentUser?.role;
   const isAdmin = role === "admin";
   const groups = getDashboardNavigation(role);
-  const initials = (currentUser?.email.slice(0, 2) || "AS").toUpperCase();
+  const initials = currentUser ? `${currentUser.firstName.charAt(0)}${currentUser.lastName.charAt(0)}`.toUpperCase() || "AS" : "AS";
   const workspace = isAdmin ? "Admin workspace" : "My workspace";
 
   const handleNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
@@ -29,9 +30,9 @@ const SideBar = ({ collapsed = false, mobile = false, onNavigate }: SideBarProps
     onNavigate?.();
   };
 
-  const handleLogout = () => {
-    dispatch(logOut());
+  const handleLogout = async () => {
     onNavigate?.();
+    await logout();
     toast.success("Logout Successfully!");
     navigate("/login", { replace: true });
   };
