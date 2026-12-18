@@ -6,7 +6,7 @@ import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { addToCart, toShoppingItem } from "../../../redux/fetchers/shopping/shoppingSlice";
 import { formatMoney, selectCurrency } from "../../../redux/fetchers/currency/currencySlice";
 import type { HomeContent } from "../../../types/api";
-import { displayVariants } from "./NewArrivalCard";
+import { displayVariants } from "../../../utils/productDisplay";
 
 export type DailyDeal = NonNullable<HomeContent["deal"]>;
 

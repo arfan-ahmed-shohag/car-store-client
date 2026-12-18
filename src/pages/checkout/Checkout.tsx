@@ -7,7 +7,7 @@ import { removeFromCart, type CartItem } from "../../redux/fetchers/shopping/sho
 import { formatMoney, selectCurrency } from "../../redux/fetchers/currency/currencySlice";
 import { usePlaceOrderMutation, type CreateOrderInput } from "../../redux/fetchers/orders/orderApi";
 import { apiErrorMessage } from "../../redux/api/baseApi";
-import { CAR_IMAGE_FALLBACK } from "../home/components/NewArrivalCard";
+import { CAR_IMAGE_FALLBACK } from "../../utils/productDisplay";
 import CurrencyToggle from "./CurrencyToggle";
 import "./Checkout.css";
 

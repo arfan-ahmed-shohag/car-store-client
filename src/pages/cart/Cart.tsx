@@ -5,7 +5,7 @@ import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { MAX_QUANTITY_PER_ITEM, removeFromCart, setCartQuantity } from "../../redux/fetchers/shopping/shoppingSlice";
 import { formatMoney, selectCurrency } from "../../redux/fetchers/currency/currencySlice";
 import { currentToken } from "../../redux/fetchers/auth/authSlice";
-import { CAR_IMAGE_FALLBACK } from "../home/components/NewArrivalCard";
+import { CAR_IMAGE_FALLBACK } from "../../utils/productDisplay";
 import CurrencyToggle from "../checkout/CurrencyToggle";
 import "../checkout/Checkout.css";
 
