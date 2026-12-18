@@ -17,8 +17,3 @@ export type TSidebar = {
   label: ReactNode;
   children?: TSidebar[];
 };
-
-export type TBLockUser = {
-  id: string;
-  userStatus: string;
-}
