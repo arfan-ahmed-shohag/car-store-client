@@ -1,5 +1,5 @@
 import AdminDashboard from "../pages/dashboard/admin/adminDashboard/AdminDashboard";
-import { AdminCreateAccount, AdminProfile } from "../pages/dashboard/admin/demo/AdminAccount";
+import { AdminCreateAccount, AdminProfile } from "../pages/dashboard/admin/account/AdminAccount";
 import AdminProducts from "../pages/dashboard/admin/products/AdminProducts";
 import AdminOrders from "../pages/dashboard/admin/orders/AdminOrders";
 import AdminCustomers from "../pages/dashboard/admin/customers/AdminCustomers";
