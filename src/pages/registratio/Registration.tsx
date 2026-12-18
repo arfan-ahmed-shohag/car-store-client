@@ -55,7 +55,8 @@ const Registration = () => {
           const updated = await updateMe({ avatarUrl: uploaded.url }).unwrap();
           dispatch(setUserProfile(updated));
         } catch (uploadError) {
-          toast.warn(uploadError instanceof Error ? uploadError.message : "Your profile picture could not be uploaded. You can add it later.");
+          // The account is already created; only the photo failed.
+          toast.warn(`Your account is ready, but the profile picture wasn't saved. ${uploadError instanceof Error ? uploadError.message : ""} You can add it later from your profile.`.replace(/\s+/g, " "));
         }
       }
 
