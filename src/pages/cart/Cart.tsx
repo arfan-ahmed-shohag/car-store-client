@@ -1,16 +1,15 @@
 import { useEffect } from "react";
 import { Link, useNavigate } from "react-router";
-import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
-import { useAppDispatch, useAppSelector } from "../../redux/hooks";
-import { MAX_QUANTITY_PER_ITEM, removeFromCart, setCartQuantity } from "../../redux/fetchers/shopping/shoppingSlice";
+import { ArrowRight, ShoppingBag } from "lucide-react";
+import { useAppSelector } from "../../redux/hooks";
+import { MAX_QUANTITY_PER_ITEM } from "../../redux/fetchers/shopping/shoppingSlice";
 import { formatMoney, selectCurrency } from "../../redux/fetchers/currency/currencySlice";
 import { currentToken } from "../../redux/fetchers/auth/authSlice";
-import { CAR_IMAGE_FALLBACK } from "../../utils/productDisplay";
 import CurrencyToggle from "../checkout/CurrencyToggle";
+import CartLine from "./CartLine";
 import "../checkout/Checkout.css";
 
 export default function Cart() {
-  const dispatch = useAppDispatch();
   const navigate = useNavigate();
   const cart = useAppSelector((state) => state.shopping.cart);
   const currency = useAppSelector(selectCurrency);
@@ -54,29 +53,7 @@ export default function Cart() {
         <div className="shop-layout">
           <section className="shop-panel" aria-labelledby="cart-items-title">
             <div className="shop-panel__heading"><h2 id="cart-items-title">Cars in your cart</h2><CurrencyToggle /></div>
-            {cart.map((item) => (
-              <article className="shop-line" key={item.variantId}>
-                <Link to={`/view-details/${item.slug}`} className="shop-line__image" tabIndex={-1} aria-hidden="true">
-                  <img src={item.image ?? CAR_IMAGE_FALLBACK} alt="" loading="lazy" />
-                </Link>
-                <div>
-                  <h3 className="shop-line__name"><Link to={`/view-details/${item.slug}`}>{item.name}</Link></h3>
-                  <div className="shop-line__meta">
-                    {item.variantName && <span>{item.color && <span className="shop-line__swatch" style={{ backgroundColor: item.color }} aria-hidden="true" />}{item.variantName}</span>}
-                    <span>{formatMoney(item.price[currency], currency)} each</span>
-                  </div>
-                  <div className="shop-line__actions">
-                    <div className="shop-quantity" role="group" aria-label={`Quantity of ${item.name}`}>
-                      <button type="button" aria-label="Decrease quantity" disabled={item.quantity <= 1} onClick={() => dispatch(setCartQuantity({ variantId: item.variantId, quantity: item.quantity - 1 }))}><Minus aria-hidden="true" /></button>
-                      <output aria-live="polite">{item.quantity}</output>
-                      <button type="button" aria-label="Increase quantity" disabled={item.quantity >= MAX_QUANTITY_PER_ITEM} onClick={() => dispatch(setCartQuantity({ variantId: item.variantId, quantity: item.quantity + 1 }))}><Plus aria-hidden="true" /></button>
-                    </div>
-                    <button type="button" className="shop-link-button" onClick={() => dispatch(removeFromCart(item.variantId))}><Trash2 aria-hidden="true" />Remove</button>
-                  </div>
-                </div>
-                <p className="shop-line__price">{formatMoney(item.price[currency] * item.quantity, currency)}</p>
-              </article>
-            ))}
+            {cart.map((item) => <CartLine key={item.variantId} item={item} />)}
           </section>
 
           <aside className="shop-panel shop-summary" aria-labelledby="cart-summary-title">
