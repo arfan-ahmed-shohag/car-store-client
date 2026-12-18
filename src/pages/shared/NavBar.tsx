@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router";
 import { useEffect, useRef, useState } from "react";
-import { LogIn, LogOut, Menu, X } from "lucide-react";
+import { LogIn, LogOut, Menu, ShoppingBag, X } from "lucide-react";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { cn } from "../../lib/utils";
@@ -8,7 +8,9 @@ import { Button } from "../../components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../../components/ui/collapsible";
 import { currentToken, user } from "../../redux/fetchers/auth/authSlice";
 import { useLogout } from "../../redux/fetchers/auth/useLogout";
+import type { RootState } from "../../redux/store";
 import { ThemeToggle } from "../component/themeToggle";
+import CurrencyToggle from "../checkout/CurrencyToggle";
 import BrandLogo from "./BrandLogo";
 import "./NavBar.css";
 
@@ -26,6 +28,7 @@ const NavBar = () => {
   const userToken = useSelector(currentToken);
   const userInfo = useSelector(user);
   const logout = useLogout();
+  const cartCount = useSelector((state: RootState) => state.shopping.cart.reduce((sum, item) => sum + item.quantity, 0));
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
@@ -89,6 +92,11 @@ const NavBar = () => {
           </Link>
           <nav aria-label="Main navigation" className="site-header__desktop-nav">{navigationLinks()}</nav>
           <div className="site-header__actions">
+            <CurrencyToggle className="site-header__currency" label="Display prices in" />
+            <Link to="/cart" className="site-header__icon" aria-label={cartCount ? `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : "Cart"} onClick={() => setIsVisible(false)}>
+              <ShoppingBag aria-hidden="true" />
+              {cartCount > 0 && <span className="site-header__badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>}
+            </Link>
             <ThemeToggle className="site-header__icon" />
             {userToken ? (
               <Button type="button" className="site-header__auth" onClick={handleLogout}><LogOut aria-hidden="true" /><span>Log out</span></Button>

@@ -1,6 +1,6 @@
 import  { useState } from "react";
 import { useGetAllOrdersQuery } from "../../../../redux/fetchers/orders/orderApi";
-import { Cars } from "../../../products/Products";
+import type { Cars } from "../../../../types/legacy";
 import { TUser } from "../getAllUser/GetAllUser";
 import Loader from "../../../shared/Loader";
 import OrderBody from "./OrderBody";

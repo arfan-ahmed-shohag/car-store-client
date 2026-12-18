@@ -1,52 +1,35 @@
-import { Link, useParams } from "react-router";
-import { useGetSimilarCarsQuery, useGetSingleCarQuery } from "../../redux/fetchers/cars/carApi";
+import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
 import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, CarFront, Check, ChevronRight, Fuel, Gauge, LoaderCircle, Minus, Plus, Settings2, ShoppingBag, ShoppingCart } from "lucide-react";
 import { useEffect, useState } from "react";
-import { useCreateOrderMutation } from "../../redux/fetchers/orders/orderApi";
 import type { ChangeEvent, PointerEvent } from "react";
 import { toast } from "sonner";
-import Review from "../dashboard/user/review/Review";
-import { useGetSingleCarReviewQuery } from "../../redux/fetchers/review/reviewApi";
 import ReactStars from "react-rating-stars-component";
-import type { Cars } from "../products/Products";
+import { useGetProductQuery, useGetProductReviewsQuery, useGetSimilarProductsQuery } from "../../redux/fetchers/products/productApi";
+import { addToCart, MAX_QUANTITY_PER_ITEM, toShoppingItem } from "../../redux/fetchers/shopping/shoppingSlice";
+import { formatMoney, formatPrice, selectCurrency } from "../../redux/fetchers/currency/currencySlice";
+import { currentToken } from "../../redux/fetchers/auth/authSlice";
+import { useAppDispatch, useAppSelector } from "../../redux/hooks";
+import { displayVariants } from "../../utils/productDisplay";
+import type { CheckoutState } from "../checkout/Checkout";
+import ReviewForm from "./ReviewForm";
 import "./ViewDetails.css";
 
-export interface IReview {
-  _id: string;
-  carId: string;
-  userId: { _id: string; firstName: string; lastName: string };
-  ratting: number;
-  comment: string;
-  createdAt: string;
-}
-
-type CarDetails = Cars & {
-  shortDescription?: string;
-  longDescription?: string;
-};
-
-const formatPrice = (value: number) => Number.isFinite(value) ? value.toLocaleString("en-US") : "—";
-const formatYear = (value: unknown) => {
-  const text = String(value ?? "").trim();
-  if (/^\d{4}$/.test(text)) return text;
-  const date = new Date(text);
-  return Number.isNaN(date.getTime()) ? "—" : String(date.getFullYear());
-};
-const displayValue = (value: string | undefined) => value?.trim() || "—";
+const displayValue = (value: string | number | null | undefined) => (value === null || value === undefined ? "" : String(value)).trim() || "—";
 
 const ViewDetails = () => {
-  const { id } = useParams();
-  const [quantitySell, setQuantity] = useState(1);
+  const { id = "" } = useParams();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const dispatch = useAppDispatch();
+  const currency = useAppSelector(selectCurrency);
+  const token = useAppSelector(currentToken);
+  const [quantity, setQuantity] = useState(1);
   const [imageIndex, setImageIndex] = useState(0);
   const [imageZoomed, setImageZoomed] = useState(false);
-  const { currentData: data, isLoading, isFetching, isError: productError, refetch } = useGetSingleCarQuery(id as string, { skip: !id });
-  const product = data?.data as CarDetails | undefined;
-  const { currentData: review, isLoading: reviewLoading, isError: reviewError } = useGetSingleCarReviewQuery(id as string, { skip: !id });
-  const { currentData: similarProducts, isLoading: similarProductsLoading, isError: similarProductsError } = useGetSimilarCarsQuery(
-    { carId: id as string, model: product?.model },
-    { skip: !id || !product?.model },
-  );
-  const [createOrder, { isLoading: createOrderLoading, isSuccess, data: createOrderData, isError, error }] = useCreateOrderMutation();
+  const { currentData: product, isLoading, isFetching, isError: productError, refetch } = useGetProductQuery(id, { skip: !id });
+  const { currentData: reviewPage, isLoading: reviewLoading, isError: reviewError } = useGetProductReviewsQuery({ idOrSlug: product?.id ?? "" }, { skip: !product });
+  const { currentData: similarCars = [], isLoading: similarLoading, isError: similarError } = useGetSimilarProductsQuery(product?.id ?? "", { skip: !product });
 
   useEffect(() => {
     setImageIndex(0);
@@ -54,32 +37,6 @@ const ViewDetails = () => {
     setQuantity(1);
     window.scrollTo({ top: 0, behavior: "auto" });
   }, [id]);
-
-  const handleIncrement = () => setQuantity((previous) => previous + 1);
-  const handleDecrement = () => setQuantity((previous) => previous > 1 ? previous - 1 : 1);
-  const handleChange = (event: ChangeEvent<HTMLInputElement>) => {
-    const value = parseInt(event.target.value, 10);
-    setQuantity(isNaN(value) || value < 1 ? 1 : value);
-  };
-  const handleOrder = async () => {
-    if (!product) return;
-    await createOrder({ car: product._id, quantity: quantitySell });
-  };
-
-  useEffect(() => {
-    const toastId = "cart";
-    if (createOrderLoading) toast.loading("Processing ........", { id: toastId });
-    if (isSuccess) {
-      toast.success(createOrderData?.message, { id: toastId });
-      if (createOrderData?.data) {
-        setTimeout(() => { window.location.href = createOrderData.data; }, 1000);
-      }
-    }
-    if (isError) {
-      const err = error as { data?: { errorMessage?: string } };
-      toast.error(err?.data?.errorMessage ?? "Something went wrong", { id: toastId });
-    }
-  }, [createOrderData?.data, createOrderData?.message, error, isError, createOrderLoading, isSuccess]);
 
   if (isLoading || (isFetching && !product)) {
     return <main className="car-details" aria-busy="true"><div className="car-details__loading" role="status"><LoaderCircle className="animate-spin" aria-hidden="true" /><p>Loading car details…</p></div></main>;
@@ -96,31 +53,75 @@ const ViewDetails = () => {
     );
   }
 
-  const reviews: IReview[] = Array.isArray(review?.data) ? review.data : [];
-  const similarCars: Cars[] = Array.isArray(similarProducts?.data) ? similarProducts.data : [];
-  const images: string[] = Array.isArray(product.images) ? product.images : [];
+  // The colour lives in the URL (?color=slug) so a shared link opens on the same colour.
+  const variants = displayVariants(product);
+  const requested = variants.find((item) => item.colorSlug === searchParams.get("color"));
+  const variant = requested ?? variants.find((item) => item.isDefault && item.inStock) ?? variants.find((item) => item.inStock) ?? variants[0];
+  const images = variant.images;
   const activeImage = Math.min(imageIndex, Math.max(0, images.length - 1));
-  const tags: string[] = Array.isArray(product.tags) ? product.tags : [];
-  const features: string[] = Array.isArray(product.features) ? product.features : [];
-  const averageRatting = reviews.length > 0 ? reviews.reduce((sum, item) => sum + item.ratting, 0) / reviews.length : 0;
-  const releaseYear = formatYear(product.releaseYear);
-  const fullDescription = product.longDescription?.trim() || product.description?.trim() || product.shortDescription?.trim() || "";
-  const summaryText = product.shortDescription?.trim() || product.description?.trim() || fullDescription;
+  const hasColors = variants.length > 1;
+  const maxQuantity = Math.max(1, Math.min(MAX_QUANTITY_PER_ITEM, variant.stock));
+  const canBuy = variant.inStock && Boolean(variant.id);
+
+  const dealActive = Boolean(product.deal && Date.parse(product.deal.endsAt) > Date.now());
+  const unitPrice = dealActive && product.deal ? { USD: product.deal.USD, BDT: product.deal.BDT } : product.price;
+  const previousPrice = dealActive ? product.price : product.previousPrice;
+  const showPrevious = Boolean(previousPrice && previousPrice[currency] > unitPrice[currency]);
+
+  const reviews = reviewPage?.items ?? [];
+  const reviewCount = reviewPage?.meta.count ?? product.ratingCount;
+  const averageRating = reviewPage?.meta.average ?? product.rating;
+  const fullDescription = product.longDescription.trim() || product.description.trim();
+  const summaryText = product.description.trim() || fullDescription;
   const shortDescription = summaryText.length > 200 ? `${summaryText.slice(0, 200).replace(/\s+\S*$/, "")}…` : summaryText;
   const descriptionParagraphs = fullDescription.split(/\n\s*\n/).map((paragraph) => paragraph.trim()).filter(Boolean);
+  const mileage = `${product.mileage.toLocaleString("en-US")} km`;
   const specifications = [
     ["Brand", displayValue(product.brand)], ["Model", displayValue(product.model)],
-    ["Release Year", releaseYear], ["Body Type", displayValue(product.bodyType)],
-    ["Color", displayValue(product.color)], ["Transmission", displayValue(product.transmission)],
+    ["Release Year", displayValue(product.year)], ["Body Type", displayValue(product.bodyType)],
+    ["Color", displayValue(variant.colorName)], ["Transmission", displayValue(product.transmission)],
     ["Fuel Type", displayValue(product.fuelType)], ["Engine Size", displayValue(product.engineSize)],
-    ["Mileage", displayValue(product.mileage)], ["Category", displayValue(product.category)],
+    ["Mileage", mileage], ["Category", displayValue(product.category)],
+    ["Condition", displayValue(product.condition)], ["Availability", displayValue(product.availability)],
   ];
   const highlights = [
-    { label: "Release year", value: releaseYear, Icon: CalendarDays },
+    { label: "Release year", value: displayValue(product.year), Icon: CalendarDays },
     { label: "Fuel type", value: displayValue(product.fuelType), Icon: Fuel },
     { label: "Transmission", value: displayValue(product.transmission), Icon: Settings2 },
-    { label: "Mileage", value: displayValue(product.mileage), Icon: Gauge },
+    { label: "Mileage", value: mileage, Icon: Gauge },
   ];
+
+  const selectColor = (colorSlug: string) => {
+    const next = new URLSearchParams(searchParams);
+    next.set("color", colorSlug);
+    setSearchParams(next, { replace: true });
+    setImageIndex(0);
+    setImageZoomed(false);
+    setQuantity(1);
+  };
+  const changeQuantity = (next: number) => setQuantity(Math.max(1, Math.min(maxQuantity, next)));
+  const handleQuantityInput = (event: ChangeEvent<HTMLInputElement>) => {
+    const value = parseInt(event.target.value, 10);
+    changeQuantity(Number.isNaN(value) ? 1 : value);
+  };
+  const shoppingItem = toShoppingItem(product, variant, unitPrice);
+
+  const handleAddToCart = () => {
+    if (!canBuy) return;
+    dispatch(addToCart({ ...shoppingItem, quantity }));
+    toast.success("Added to cart", { description: `${product.name}${hasColors ? ` · ${variant.name}` : ""}`, action: { label: "View cart", onClick: () => navigate("/cart") } });
+  };
+
+  const handleBuyNow = () => {
+    if (!canBuy) return;
+    const checkout: CheckoutState = { buyNow: [{ ...shoppingItem, quantity }] };
+    if (!token) {
+      toast.info("Please sign in to place your order.");
+      navigate("/login", { state: { from: "/checkout", checkout } });
+      return;
+    }
+    navigate("/checkout", { state: checkout });
+  };
 
   const handleImagePointer = (event: PointerEvent<HTMLDivElement>) => {
     if (images.length === 0) return;
@@ -155,39 +156,59 @@ const ViewDetails = () => {
               onPointerLeave={() => setImageZoomed(false)}
               onPointerCancel={() => setImageZoomed(false)}
             >
-              {images.length > 0 ? images.map((image, index) => (
-                <img key={`${product._id}-${index}`} src={image} alt={index === activeImage ? `${product.name}, photo ${index + 1}` : ""} aria-hidden={index !== activeImage} data-active={index === activeImage} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
-              )) : <div className="car-gallery__empty"><CarFront aria-hidden="true" /><span>Photo not available</span></div>}
+              {images.map((image, index) => (
+                <img key={`${variant.id}-${index}`} src={image} alt={index === activeImage ? `${product.name}${hasColors ? ` in ${variant.name}` : ""}, photo ${index + 1}` : ""} aria-hidden={index !== activeImage} data-active={index === activeImage} loading={index === 0 ? "eager" : "lazy"} decoding="async" />
+              ))}
               {product.bodyType && <span className="car-gallery__label"><CarFront aria-hidden="true" />{product.bodyType}</span>}
               {images.length > 0 && <span className="car-gallery__count">{activeImage + 1} / {images.length}</span>}
             </div>
             {images.length > 1 && (
               <div className="car-gallery__thumbnails" role="group" aria-label="Car photos">
-                {images.map((image, index) => <button key={`${product._id}-${index}`} type="button" aria-label={`View photo ${index + 1} of ${product.name}`} aria-pressed={index === activeImage} onClick={() => { setImageIndex(index); setImageZoomed(false); }}><img src={image} alt="" loading="lazy" /></button>)}
+                {images.map((image, index) => <button key={`${variant.id}-${index}`} type="button" aria-label={`View photo ${index + 1} of ${product.name}`} aria-pressed={index === activeImage} onClick={() => { setImageIndex(index); setImageZoomed(false); }}><img src={image} alt="" loading="lazy" /></button>)}
               </div>
             )}
           </div>
 
           <div className="car-summary">
-            <div className="car-summary__top"><p className="car-details__eyebrow">{product.brand}</p><span className="car-summary__stock" data-in-stock={product.inStock}>{product.inStock ? "In stock" : "Out of stock"}</span></div>
+            <div className="car-summary__top"><p className="car-details__eyebrow">{product.brand}</p><span className="car-summary__stock" data-in-stock={canBuy}>{canBuy ? (variant.stock <= 3 ? `Only ${variant.stock} left` : "In stock") : "Out of stock"}</span></div>
             <h1 id="car-title">{product.name}</h1>
-            <div className="car-summary__rating" aria-label={`Average review: ${averageRatting.toFixed(1)} out of 5, ${reviews.length} reviews`}>
-              <ReactStars key={`${id}-${averageRatting}`} count={5} value={averageRatting} size={20} isHalf={true} edit={false} activeColor="#f57c1f" />
-              <span>{averageRatting.toFixed(1)} <span>({reviews.length} reviews)</span></span>
+            <div className="car-summary__rating" aria-label={`Average review: ${averageRating.toFixed(1)} out of 5, ${reviewCount} reviews`}>
+              <ReactStars key={`${product.id}-${averageRating}`} count={5} value={averageRating} size={20} isHalf={true} edit={false} activeColor="#f57c1f" />
+              <span>{averageRating.toFixed(1)} <span>({reviewCount} reviews)</span></span>
             </div>
-            <p className="car-summary__price">{formatPrice(product.price)} <span>Tk</span></p>
+            <p className="car-summary__price">
+              {formatPrice(unitPrice, currency)}
+              {showPrevious && previousPrice && <del className="car-summary__previous-price"><span className="sr-only">Previous price: </span>{formatMoney(previousPrice[currency], currency)}</del>}
+              {dealActive && <span className="car-summary__deal">Deal of the day</span>}
+            </p>
             <p className="car-summary__description">{shortDescription}</p>
             {fullDescription && fullDescription !== shortDescription && <a className="car-summary__read-more" href="#car-description">Read full description <ArrowDown aria-hidden="true" /></a>}
+
+            {hasColors && (
+              <fieldset className="car-colors">
+                <legend>Color: <strong>{variant.colorName}</strong></legend>
+                <div className="car-colors__options">
+                  {variants.map((item) => (
+                    <label key={item.id} className="car-colors__option" data-selected={item.id === variant.id} data-sold-out={!item.inStock} title={`${item.colorName}${item.inStock ? "" : " (sold out)"}`}>
+                      <input type="radio" className="sr-only" name="car-color" value={item.colorSlug} checked={item.id === variant.id} onChange={() => selectColor(item.colorSlug)} />
+                      <span className="car-colors__swatch" style={{ backgroundColor: item.color }} aria-hidden="true" />
+                      <span className="sr-only">{item.colorName}{item.inStock ? "" : ", sold out"}</span>
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
+            )}
+
             <dl className="car-summary__highlights">
               {highlights.map(({ label, value, Icon }) => <div key={label}><Icon aria-hidden="true" /><div><dt>{label}</dt><dd>{value}</dd></div></div>)}
             </dl>
-            {tags.length > 0 && <div className="car-summary__tags"><span>Tags</span>{tags.map((tag, index) => <span key={`${tag}-${index}`}>#{tag}</span>)}</div>}
+            {product.tags.length > 0 && <div className="car-summary__tags"><span>Tags</span>{product.tags.map((tag, index) => <span key={`${tag}-${index}`}>#{tag}</span>)}</div>}
             <div className="car-summary__purchase">
-              <div className="car-quantity"><label htmlFor="car-quantity">Quantity</label><div><button type="button" onClick={handleDecrement} aria-label="Decrease quantity"><Minus aria-hidden="true" /></button><input id="car-quantity" type="number" value={quantitySell} onChange={handleChange} /><button type="button" onClick={handleIncrement} aria-label="Increase quantity"><Plus aria-hidden="true" /></button></div></div>
-              <button type="button" className="car-summary__add-cart"><ShoppingCart aria-hidden="true" />Add to cart</button>
-              <button type="button" className="car-details__button car-summary__buy" onClick={handleOrder} aria-busy={createOrderLoading}>{createOrderLoading ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <ShoppingBag aria-hidden="true" />}{createOrderLoading ? "Processing…" : "Buy Now"}</button>
+              <div className="car-quantity"><label htmlFor="car-quantity">Quantity</label><div><button type="button" onClick={() => changeQuantity(quantity - 1)} disabled={!canBuy || quantity <= 1} aria-label="Decrease quantity"><Minus aria-hidden="true" /></button><input id="car-quantity" type="number" min={1} max={maxQuantity} value={quantity} onChange={handleQuantityInput} disabled={!canBuy} /><button type="button" onClick={() => changeQuantity(quantity + 1)} disabled={!canBuy || quantity >= maxQuantity} aria-label="Increase quantity"><Plus aria-hidden="true" /></button></div></div>
+              <button type="button" className="car-summary__add-cart" onClick={handleAddToCart} disabled={!canBuy}><ShoppingCart aria-hidden="true" />{canBuy ? "Add to cart" : "Sold out"}</button>
+              <button type="button" className="car-details__button car-summary__buy" onClick={handleBuyNow} disabled={!canBuy}><ShoppingBag aria-hidden="true" />Buy Now</button>
             </div>
-            <Link className="car-summary__contact" to="/contact">Questions about this car? Contact our team <ArrowUpRight aria-hidden="true" /></Link>
+            <Link className="car-summary__contact" to="/contact" state={{ from: location.pathname }}>Questions about this car? Contact our team <ArrowUpRight aria-hidden="true" /></Link>
           </div>
         </section>
 
@@ -208,24 +229,24 @@ const ViewDetails = () => {
               <div className="car-details__heading"><p className="car-details__eyebrow">Get to know this car</p><h2 id="car-specifications-title">Specifications</h2></div>
               <dl className="car-specifications__table">
                 {specifications.map(([label, value]) => <div key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
-                <div><dt>Features</dt><dd>{features.length > 0 ? <ul>{features.map((feature, index) => <li key={`${feature}-${index}`}><Check aria-hidden="true" />{feature}</li>)}</ul> : "—"}</dd></div>
+                <div><dt>Features</dt><dd>{product.features.length > 0 ? <ul>{product.features.map((feature, index) => <li key={`${feature}-${index}`}><Check aria-hidden="true" />{feature}</li>)}</ul> : "—"}</dd></div>
                 <div><dt>Warranty Details</dt><dd>{displayValue(product.warranty)}</dd></div>
               </dl>
             </section>
 
             <section className="car-reviews" aria-labelledby="car-reviews-title">
-              <div className="car-details__heading"><p className="car-details__eyebrow">From the driver’s seat</p><h2 id="car-reviews-title">Customer reviews <span>({reviews.length})</span></h2></div>
-              {reviewLoading ? <p className="car-details__empty" role="status">Loading reviews…</p> : reviewError ? <p className="car-details__empty">Reviews are unavailable right now. Please try again later.</p> : reviews.length === 0 ? <p className="car-details__empty">No reviews yet. Share your thoughts about this car below.</p> : (
-                <div className="car-reviews__list">{reviews.slice(0, 10).map((item) => <article className="car-review" key={item._id}><ReactStars count={5} value={item.ratting} size={20} isHalf={true} edit={false} activeColor="#f57c1f" /><p>{item.comment}</p><div className="car-review__author"><span>{[item.userId?.firstName, item.userId?.lastName].filter(Boolean).join(" ") || "Customer"}</span><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long" })}</time></div></article>)}</div>
+              <div className="car-details__heading"><p className="car-details__eyebrow">From the driver’s seat</p><h2 id="car-reviews-title">Customer reviews <span>({reviewCount})</span></h2></div>
+              {reviewLoading ? <p className="car-details__empty" role="status">Loading reviews…</p> : reviewError ? <p className="car-details__empty">Reviews are unavailable right now. Please try again later.</p> : reviews.length === 0 ? <p className="car-details__empty">No reviews yet. Be the first to share your thoughts about this car.</p> : (
+                <div className="car-reviews__list">{reviews.map((item) => <article className="car-review" key={item.id}><ReactStars count={5} value={item.rating} size={20} edit={false} activeColor="#f57c1f" /><p>{item.comment}</p><div className="car-review__author"><span>{item.author.name}{item.isVerifiedPurchase && <span className="car-review__verified"><Check aria-hidden="true" />Verified buyer</span>}</span><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long" })}</time></div></article>)}</div>
               )}
-              <Review key={product._id} id={product._id} />
+              <ReviewForm key={product.id} productId={product.id} />
             </section>
           </div>
 
           <aside className="car-similar" aria-labelledby="similar-cars-title">
             <div className="car-details__heading"><p className="car-details__eyebrow">Keep exploring</p><h2 id="similar-cars-title">You may also like</h2></div>
-            {similarProductsLoading ? <p className="car-details__empty" role="status">Finding more cars…</p> : similarProductsError ? <p className="car-details__empty">More cars are unavailable right now.</p> : similarCars.length === 0 ? <p className="car-details__empty">No recommendations available yet.</p> : (
-              <div className="car-similar__list">{similarCars.map((car) => <Link key={car._id} to={`/view-details/${car._id}`} className="car-similar__card"><div className="car-similar__image">{car.images?.[0] ? <img src={car.images[0]} alt="" loading="lazy" /> : <CarFront aria-hidden="true" />}</div><div><h3>{car.name}</h3><p>{formatPrice(car.price)} <span>Tk</span></p></div><ArrowRight aria-hidden="true" /></Link>)}</div>
+            {similarLoading ? <p className="car-details__empty" role="status">Finding more cars…</p> : similarError ? <p className="car-details__empty">More cars are unavailable right now.</p> : similarCars.length === 0 ? <p className="car-details__empty">No recommendations available yet.</p> : (
+              <div className="car-similar__list">{similarCars.map((car) => <Link key={car.id} to={`/view-details/${car.slug}`} className="car-similar__card"><div className="car-similar__image">{car.image ? <img src={car.image} alt="" loading="lazy" /> : <CarFront aria-hidden="true" />}</div><div><h3>{car.name}</h3><p>{formatPrice(car.price, currency)}</p></div><ArrowRight aria-hidden="true" /></Link>)}</div>
             )}
           </aside>
         </div>

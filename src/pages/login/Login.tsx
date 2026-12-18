@@ -37,8 +37,10 @@ const Login = () => {
       const session = await login({ email: String(formData.email ?? ""), password: String(formData.password ?? "") }).unwrap();
       dispatch(setCredentials(session));
       toast.success(`Welcome back, ${session.user.firstName}!`);
+      // Return to where the visitor came from (with its query string, and the "Buy now" item if any).
       const from = location.state?.from;
-      navigate(typeof from === "string" ? from : from?.pathname ?? "/", { replace: true });
+      const target = typeof from === "string" ? from : from ? `${from.pathname ?? "/"}${from.search ?? ""}` : "/";
+      navigate(target.startsWith("/") && !target.startsWith("//") ? target : "/", { replace: true, state: location.state?.checkout });
     } catch (err) {
       toast.error(apiErrorMessage(err, "We couldn't sign you in. Please try again."));
     }

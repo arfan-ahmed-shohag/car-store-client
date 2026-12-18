@@ -76,3 +76,12 @@
   .site-header,
   .site-header * { transition: none !important; }
 }
+
+/* Cart count and currency switcher */
+.site-header__badge { position: absolute; top: -6px; right: -6px; display: inline-flex; min-width: 18px; height: 18px; align-items: center; justify-content: center; border-radius: 999px; padding: 0 5px; background: #f57c1f; color: #fff; font-size: 10px; font-weight: 600; line-height: 1; }
+.site-header__currency { display: inline-flex; height: 44px; overflow: hidden; border: 1px solid var(--header-border); border-radius: 4px; background: var(--header-control); }
+.site-header__currency button { padding: 0 10px; color: var(--header-muted); font-size: 12px; font-weight: 500; transition: background-color 180ms, color 180ms; }
+.site-header__currency button:hover { color: var(--header-accent); }
+.site-header__currency button[aria-pressed="true"] { background: var(--header-active); color: var(--header-accent); }
+/* On small screens the switcher moves to the cart and checkout pages to keep the header usable. */
+@media (max-width: 767px) { .site-header__currency { display: none; } }
