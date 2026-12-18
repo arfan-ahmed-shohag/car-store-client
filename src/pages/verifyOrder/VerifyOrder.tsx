@@ -12,6 +12,15 @@ const SESSION_RE = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 /** Stripe confirms most payments within seconds; stop checking after about half a minute. */
 const MAX_POLLS = 10;
+/** The API may be briefly unreachable (deploy, restart, flaky network): retry for about 20 seconds. */
+const MAX_RETRIES = 6;
+const RETRY_DELAY_MS = 3000;
+
+/** Network failures, timeouts and 5xx are worth retrying; 4xx answers are final. */
+function isTransient(error: unknown) {
+  const status = (error as { status?: unknown } | undefined)?.status;
+  return status === "FETCH_ERROR" || status === "TIMEOUT_ERROR" || (typeof status === "number" && status >= 500);
+}
 
 /**
  * Stripe sends customers here after paying (?session_id=…) or after leaving the payment
@@ -35,6 +44,15 @@ export default function VerifyOrder() {
   const cancelled = useGetOrderQuery(orderId, { skip: validSession || !validOrder, refetchOnMountOrArgChange: true });
   const query = validSession ? result : cancelled;
   const order = query.currentData;
+  const [retries, setRetries] = useState(0);
+  const { refetch } = query;
+  const retrying = query.isError && isTransient(query.error) && retries < MAX_RETRIES;
+
+  useEffect(() => {
+    if (!retrying) return;
+    const timer = window.setTimeout(() => { setRetries((count) => count + 1); refetch(); }, RETRY_DELAY_MS);
+    return () => window.clearTimeout(timer);
+  }, [retrying, retries, refetch]);
 
   useEffect(() => {
     if (!validSession || !result.currentData) return;
@@ -52,11 +70,11 @@ export default function VerifyOrder() {
   if (!validSession && !validOrder) {
     return <Shell icon={<AlertTriangle aria-hidden="true" />} title="We couldn't find that order" text="This link is incomplete. You can see all of your orders in your account." />;
   }
-  if (query.isLoading) {
+  if (query.isLoading || retrying) {
     return <Shell icon={<LoaderCircle className="animate-spin" aria-hidden="true" />} title="Checking your payment…" text="This only takes a moment." />;
   }
   if (query.isError || !order) {
-    return <Shell icon={<AlertTriangle aria-hidden="true" />} title="We couldn't load this order" text={apiErrorMessage(query.error, "Please try again, or check your orders in your account.")} retry={() => query.refetch()} />;
+    return <Shell icon={<AlertTriangle aria-hidden="true" />} title="We couldn't load this order" text={apiErrorMessage(query.error, "Please try again, or check your orders in your account.")} retry={() => { setRetries(0); query.refetch(); }} />;
   }
 
   return <OrderResult order={order} cameBackFromStripe={validSession} checking={validSession && stillUnpaid && polls < MAX_POLLS} />;
@@ -95,6 +113,10 @@ function OrderResult({ order, cameBackFromStripe, checking }: { order: Order; ca
     icon = <LoaderCircle className="animate-spin" aria-hidden="true" />;
     title = "Confirming your payment…";
     text = "Stripe is confirming your payment. This page updates on its own.";
+  } else if (order.canPay && order.status === "CANCELLED") {
+    icon = <Clock aria-hidden="true" />;
+    title = "Your payment time ran out";
+    text = "You can still pay for this order. We'll hold the cars for you again if they're still available at the same price.";
   } else if (order.status === "CANCELLED" || order.paymentStatus === "EXPIRED") {
     icon = <XCircle aria-hidden="true" />;
     title = "This order is no longer active";
