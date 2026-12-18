@@ -46,25 +46,6 @@ export const ordersApi = baseApi.injectEndpoints({
       transformResponse: unwrap<Order>,
       invalidatesTags: ["Orders", "Cars"],
     }),
-
-    // Legacy endpoints of the retired MongoDB API, still used by dashboard screens that are
-    // migrated in a follow-up. Remove them with those screens.
-    getAllOrders: builder.query({
-      query: (params) => ({ url: `/orders?${new URLSearchParams(params).toString()}` }),
-      providesTags: ["Orders"],
-    }),
-    getIndividualOrder: builder.query({
-      query: () => ({ url: `/orders/my-orders/` }),
-      providesTags: ["Orders"],
-    }),
-    updateOrderStatus: builder.mutation({
-      query: (id) => ({ url: `/orders/update-status/${id}`, method: "PUT" }),
-      invalidatesTags: ["Orders"],
-    }),
-    cancelOrder: builder.mutation({
-      query: (id) => ({ url: `/orders/cancel-order/${id}`, method: "PUT" }),
-      invalidatesTags: ["Orders"],
-    }),
   }),
 });
 
@@ -75,8 +56,4 @@ export const {
   useGetCheckoutResultQuery,
   usePayOrderMutation,
   useCancelMyOrderMutation,
-  useGetAllOrdersQuery,
-  useUpdateOrderStatusMutation,
-  useGetIndividualOrderQuery,
-  useCancelOrderMutation,
 } = ordersApi;
