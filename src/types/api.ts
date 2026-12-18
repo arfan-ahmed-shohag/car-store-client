@@ -255,7 +255,7 @@ export interface AdminVariant {
   images: { id?: string; url: string; publicId?: string | null; alt?: string | null }[];
 }
 
-export interface AdminProduct extends ProductDetail {
+export interface AdminProduct extends Omit<ProductDetail, "variants"> {
   status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
   showInExplore: boolean;
   priceUsd: number;
@@ -271,7 +271,7 @@ export interface AdminProduct extends ProductDetail {
   warrantyId: string | null;
   availabilityId: string | null;
   featureIds: string[];
-  variants: (ProductVariant & AdminVariant)[];
+  variants: (AdminVariant & { id: string; colorName: string; color: string })[];
 }
 
 export interface DashboardOverview {
