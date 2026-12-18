@@ -9,6 +9,7 @@ export default function FeaturedCars({ cars, loading }: { cars: readonly Product
       description="Explore our handpicked cars for your next journey."
       cars={cars}
       loading={loading}
+      skeletonCount={8}
       badgeLabel="Featured"
       previewLabel="Featured car"
     />

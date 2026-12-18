@@ -9,6 +9,7 @@ const NewArrivals = ({ cars, loading }: { cars: readonly ProductCard[]; loading?
       description="Find your next drive in our latest collection."
       cars={cars}
       loading={loading}
+      skeletonCount={8}
       badgeLabel="New"
       previewLabel="New arrival"
     />

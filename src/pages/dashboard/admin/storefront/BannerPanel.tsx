@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from "react";
+import { TableSkeleton } from "../../components/DashboardSkeletons";
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
-import { Badge, EmptyState, LoadingState, Modal } from "../../components/DashboardUi";
+import { Badge, EmptyState, Modal } from "../../components/DashboardUi";
 import ImageUploadField from "../../components/ImageUploadField";
 import {
   useDeleteHeroSlideMutation, useDeletePromotionMutation, useGetHeroSlidesQuery, useGetPromotionsQuery,
@@ -90,7 +91,7 @@ function BannerManager({ kind, items, isLoading, isError, refetch, save, remove,
         <p className="admin-form-note">{kind === "slide" ? "Slides rotate at the top of the home page, lowest order first." : "Promotions appear as large banners on the home page."}</p>
         <button type="button" className="admin-button admin-button--primary" onClick={() => open()}><Plus aria-hidden="true" />Add {noun}</button>
       </div>
-      {isLoading ? <LoadingState /> : isError ? (
+      {isLoading ? <TableSkeleton rows={3} lead="media" columns={[kind === "slide" ? "Slide" : "Promotion", "Link", "Order", "Status", { label: "Actions", right: true }]} /> : isError ? (
         <EmptyState title="We couldn't load this content" description="Please try again."><button type="button" className="admin-button admin-button--secondary" onClick={refetch}>Try again</button></EmptyState>
       ) : items.length ? (
         <div className="admin-table-scroll">

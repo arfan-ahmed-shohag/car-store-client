@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { SummaryNoteSkeleton, SummaryValueSkeleton, TableSkeleton } from "../../components/DashboardSkeletons";
 import { Link } from "react-router";
 import { useSelector } from "react-redux";
 import { ArrowRight, CarFront, Eye, EyeOff, Pencil, Plus, Settings2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminSelect } from "../../components/AdminControls";
-import { Badge, EmptyState, LoadingState, Modal, PageHeading, SearchField } from "../../components/DashboardUi";
+import { Badge, EmptyState, Modal, PageHeading, SearchField } from "../../components/DashboardUi";
 import DashboardPagination from "../../components/DashboardPagination";
 import { useDebouncedValue } from "../../components/useDebouncedValue";
 import { useDeleteProductMutation, useGetAdminProductsQuery, useGetAdminProductSummaryQuery, useSetProductStatusMutation, type ProductStatus } from "../../../../redux/fetchers/admin/adminApi";
@@ -28,7 +29,7 @@ export default function AdminProducts() {
   const [deleting, setDeleting] = useState<AdminProductRow | null>(null);
   const debouncedSearch = useDebouncedValue(search.trim());
   const { data: options } = useGetCatalogOptionsQuery();
-  const { data: summary } = useGetAdminProductSummaryQuery();
+  const { data: summary, isError: summaryFailed } = useGetAdminProductSummaryQuery();
   const { data, isLoading, isFetching, isError, refetch } = useGetAdminProductsQuery({
     page, limit: PAGE_SIZE, search: debouncedSearch || undefined, brandId: brandId || undefined, status: status || undefined, stock: stock || undefined,
   });
@@ -72,7 +73,7 @@ export default function AdminProducts() {
         <Link to="/admin/create-product" className="admin-button admin-button--primary"><Plus aria-hidden="true" />Add product</Link>
       </PageHeading>
       <div className="admin-summary-cards">
-        {cards.map((item) => <article key={item.title}><p>{item.title}</p><strong>{item.count ?? "—"}</strong><span>{item.note}</span></article>)}
+        {cards.map((item) => <article key={item.title}><p>{item.title}</p><strong>{summary || summaryFailed ? item.count ?? "—" : <SummaryValueSkeleton />}</strong><span>{summary || summaryFailed ? item.note : <SummaryNoteSkeleton />}</span></article>)}
       </div>
       <section className="admin-panel" aria-label="Products list" aria-busy={isFetching}>
         <div className="admin-table-toolbar">
@@ -96,7 +97,7 @@ export default function AdminProducts() {
             </label>
           </div>
         </div>
-        {isLoading ? <LoadingState /> : isError ? (
+        {isLoading ? <TableSkeleton lead="media" label="Loading products…" columns={["Product", "Category", "Colours", "Stock", "Price", "Status", { label: "Actions", right: true }]} /> : isError ? (
           <EmptyState title="We couldn't load your products" description="Please try again."><button type="button" className="admin-button admin-button--secondary" onClick={() => refetch()}>Try again</button></EmptyState>
         ) : rows.length ? (
           <div className="admin-table-scroll">

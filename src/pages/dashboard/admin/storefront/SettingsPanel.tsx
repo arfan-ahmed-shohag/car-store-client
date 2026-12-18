@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from "react";
 import { Save } from "lucide-react";
 import { toast } from "sonner";
-import { LoadingState } from "../../components/DashboardUi";
+import { FormPanelSkeleton } from "../../components/DashboardSkeletons";
 import ImageUploadField from "../../components/ImageUploadField";
 import { useGetContentSettingQuery, useSaveContentSettingMutation, type CtaSetting, type NewsletterSetting } from "../../../../redux/fetchers/admin/contentApi";
 import { apiErrorMessage } from "../../../../redux/api/baseApi";
@@ -86,7 +86,7 @@ export default function SettingsPanel() {
   // A setting that was never saved returns 404; start from an empty form in that case.
   const newsletter = useGetContentSettingQuery("newsletter");
   const cta = useGetContentSettingQuery("cta");
-  if (newsletter.isLoading || cta.isLoading) return <LoadingState />;
+  if (newsletter.isLoading || cta.isLoading) return <div style={{ display: "grid", gap: 24, padding: 24 }}><FormPanelSkeleton fields={4} /><FormPanelSkeleton fields={4} /></div>;
   return (
     <div style={{ display: "grid", gap: 24, padding: 24 }}>
       <NewsletterForm key={newsletter.fulfilledTimeStamp ?? "new"} initial={{ ...EMPTY_NEWSLETTER, ...(newsletter.data as NewsletterSetting | null | undefined) }} />

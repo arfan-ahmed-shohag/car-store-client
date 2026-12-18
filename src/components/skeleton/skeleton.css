@@ -1,0 +1,45 @@
+/*
+ * Skeleton blocks. Skeleton components reuse the real layout's own classes (card, grid, table…)
+ * and put these blocks where the content goes, so the page keeps its shape while data loads.
+ */
+.sk {
+  --sk-base: hsl(var(--muted, 240 4.8% 95.9%));
+  --sk-shine: hsl(var(--muted, 240 4.8% 95.9%) / 0.45);
+  display: block;
+  max-width: 100%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, var(--sk-base) 25%, var(--sk-shine) 50%, var(--sk-base) 75%);
+  background-size: 200% 100%;
+  animation: sk-shimmer 1.4s ease-in-out infinite;
+}
+/* On light tinted surfaces (an image placeholder with text over it). */
+.sk--ink {
+  --sk-base: rgb(0 0 0 / 7%);
+  --sk-shine: rgb(0 0 0 / 12%);
+}
+/* On dark surfaces (hero, image banners, dashboard dark theme). */
+.sk--dark,
+.dark .sk {
+  --sk-base: rgb(255 255 255 / 10%);
+  --sk-shine: rgb(255 255 255 / 18%);
+}
+.sk.sk-fill { position: absolute; inset: 0; width: auto; height: auto; margin: 0; border-radius: 0; }
+.sk-line { height: 14px; margin: 5px 0; }
+.sk-circle { flex-shrink: 0; border-radius: 999px; }
+.sk-center { margin-inline: auto; }
+
+@keyframes sk-shimmer { to { background-position: -200% 0; } }
+@media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
+/* Image boxes keep their light background in both themes, so use a dark shimmer on them. */
+.arrival-card__media .sk,
+.shop-by-brand__image .sk,
+.deal-of-day .sk {
+  --sk-base: rgb(0 0 0 / 6%);
+  --sk-shine: rgb(0 0 0 / 11%);
+}
+
+/* Card text follows the card's alignment: centred on the home page, left in the catalogue. */
+.arrival-card .sk-card-text { margin-inline: auto; }
+.catalog-card .sk-card-text { margin-inline: 0; }
+.catalog-card .sk-card-text:first-child { margin-bottom: 28px; }

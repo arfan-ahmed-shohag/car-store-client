@@ -7,6 +7,7 @@ import NewsletterDeal from "./components/NewsletterDeal";
 import ExploreCars from "./components/ExploreCars";
 import CarCta from "./components/CarCta";
 import type { PromotionalOffer } from "./data/promotionalOffers";
+import { BrandsSkeleton, CtaSkeleton, HeroSkeleton, NewsletterSkeleton, PromotionsSkeleton } from "./components/HomeSkeletons";
 import { useGetHomeContentQuery } from "../../redux/fetchers/products/productApi";
 import "./Home.css";
 
@@ -36,15 +37,15 @@ const Home = () => {
     : undefined;
 
   return (
-    <div className="home-page bg-background text-foreground">
-      <Banner slides={slides} />
-      <ShopByBrand brands={brands} />
+    <div className="home-page bg-background text-foreground" aria-busy={isLoading}>
+      {isLoading ? <HeroSkeleton /> : <Banner slides={slides} />}
+      {isLoading ? <BrandsSkeleton /> : <ShopByBrand brands={brands} />}
       <NewArrivals cars={data?.newArrivals ?? []} loading={isLoading} />
-      <PromotionalOffers offers={offers} />
+      {isLoading ? <PromotionsSkeleton /> : <PromotionalOffers offers={offers} />}
       <FeaturedCars cars={data?.featured ?? []} loading={isLoading} />
-      <NewsletterDeal newsletter={data?.newsletter} deal={data?.deal} />
+      {isLoading ? <NewsletterSkeleton /> : <NewsletterDeal newsletter={data?.newsletter} deal={data?.deal} />}
       <ExploreCars cars={data?.explore ?? []} loading={isLoading} />
-      <CarCta content={data?.cta ?? undefined} />
+      {isLoading ? <CtaSkeleton /> : <CarCta content={data?.cta ?? undefined} />}
     </div>
   );
 };

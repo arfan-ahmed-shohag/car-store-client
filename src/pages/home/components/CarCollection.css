@@ -262,14 +262,3 @@
   .arrival-preview * { transition: none !important; }
 }
 
-.car-collection__skeleton {
-  aspect-ratio: 4 / 3;
-  border-radius: 12px;
-  background: linear-gradient(90deg, hsl(var(--muted)) 25%, hsl(var(--muted) / 0.6) 50%, hsl(var(--muted)) 75%);
-  background-size: 200% 100%;
-  animation: car-collection-shimmer 1.4s ease-in-out infinite;
-}
-
-@keyframes car-collection-shimmer { to { background-position: -200% 0; } }
-
-@media (prefers-reduced-motion: reduce) { .car-collection__skeleton { animation: none; } }
