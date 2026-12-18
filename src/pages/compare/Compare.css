@@ -45,7 +45,7 @@
 .compare-car__name:hover { color: var(--shop-accent); }
 .compare-car__price { margin: 0; color: var(--shop-accent); font-size: 18px; font-weight: 500; }
 .compare-car__actions { display: flex; gap: 8px; margin-top: 4px; }
-.compare-car__actions .shop-button { min-height: 40px; font-size: 13px; }
+.compare-car__actions .shop-button { min-height: 40px; margin: 0; font-size: 13px; }
 .compare-car__save { display: inline-flex; width: 40px; flex-shrink: 0; align-items: center; justify-content: center; border: 1px solid var(--shop-border); border-radius: 4px; background: var(--shop-input); color: var(--shop-muted); cursor: pointer; }
 .compare-car__save[data-saved="true"] { color: #ed2446; }
 .compare-car__save svg { width: 17px; height: 17px; }
@@ -54,4 +54,11 @@
 .compare-slot a:hover { border-color: var(--shop-brand); color: var(--shop-accent); }
 .compare-slot svg { width: 22px; height: 22px; }
 
+@media (max-width: 639px) {
+  .compare-table { min-width: calc(108px + var(--compare-columns, 2) * 180px); font-size: 13px; }
+  .compare-table tbody th,
+  .compare-table__corner { width: 108px; }
+  .compare-table th,
+  .compare-table td { padding: 12px; }
+}
 .compare-skeleton { display: grid; gap: 18px 20px; min-width: 620px; padding: 20px; }

@@ -75,9 +75,10 @@ const NavBar = () => {
     ? [...menuItems, { label: "Dashboard", path: `/${userInfo?.role}/dashboard` }]
     : menuItems;
 
-  const navigationLinks = () => (
+  // On phones the wishlist icon is hidden from the crowded header, so the menu links to it instead.
+  const navigationLinks = (mobile = false) => (
     <ul className="site-header__links">
-      {navigationItems.map((item) => (
+      {(mobile ? [...navigationItems, { label: wishlistCount ? `Wishlist (${wishlistCount})` : "Wishlist", path: "/wishlist" }] : navigationItems).map((item) => (
         <li key={item.path}>
           <NavLink to={item.path} end={item.path === "/"} className={linkClassName} onClick={() => setIsVisible(false)}>
             {item.label}
@@ -97,7 +98,7 @@ const NavBar = () => {
           <nav aria-label="Main navigation" className="site-header__desktop-nav">{navigationLinks()}</nav>
           <div className="site-header__actions">
             <CurrencyToggle className="site-header__currency" label="Display prices in" />
-            <Link to="/wishlist" className="site-header__icon" aria-label={wishlistCount ? `Wishlist, ${wishlistCount} ${wishlistCount === 1 ? "car" : "cars"}` : "Wishlist"} title="Wishlist" onClick={() => setIsVisible(false)}>
+            <Link to="/wishlist" className="site-header__icon site-header__wishlist" aria-label={wishlistCount ? `Wishlist, ${wishlistCount} ${wishlistCount === 1 ? "car" : "cars"}` : "Wishlist"} title="Wishlist" onClick={() => setIsVisible(false)}>
               <Heart aria-hidden="true" />
               {wishlistCount > 0 && <span className="site-header__badge" aria-hidden="true">{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
             </Link>
@@ -126,7 +127,7 @@ const NavBar = () => {
           </div>
         </div>
         <CollapsibleContent id="main-navigation" className="site-header__mobile-nav" asChild>
-          <nav aria-label="Mobile navigation"><div className="site-header__mobile-container">{navigationLinks()}</div></nav>
+          <nav aria-label="Mobile navigation"><div className="site-header__mobile-container">{navigationLinks(true)}</div></nav>
         </CollapsibleContent>
         <CartDrawer open={isCartOpen} onOpenChange={setIsCartOpen} />
       </header>
