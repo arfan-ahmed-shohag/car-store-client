@@ -5,7 +5,7 @@ import { setCredentials, setUserProfile } from "../../redux/fetchers/auth/authSl
 import { apiErrorMessage } from "../../redux/api/baseApi";
 import { useAppDispatch } from "../../redux/hooks";
 import { uploadToCloudinary } from "../../utils/cloudinaryUpload";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 import { TbFidgetSpinner } from "react-icons/tb";
 import { ReUsableImageUploder } from "../../utils";
 import { useState } from "react";
@@ -56,7 +56,7 @@ const Registration = () => {
           dispatch(setUserProfile(updated));
         } catch (uploadError) {
           // The account is already created; only the photo failed.
-          toast.warn(`Your account is ready, but the profile picture wasn't saved. ${uploadError instanceof Error ? uploadError.message : ""} You can add it later from your profile.`.replace(/\s+/g, " "));
+          toast.warning(`Your account is ready, but the profile picture wasn't saved. ${uploadError instanceof Error ? uploadError.message : ""} You can add it later from your profile.`.replace(/\s+/g, " "));
         }
       }
 

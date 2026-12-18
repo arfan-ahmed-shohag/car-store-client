@@ -2,7 +2,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import { useState } from "react";
 import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
 import { useLoginMutation } from "../../redux/fetchers/auth/authApi";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 import { TbFidgetSpinner } from "react-icons/tb";
 import { ArrowRight, CarFront, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, UserRound } from "lucide-react";
 import { Button } from "../../components/ui/button";

@@ -1,6 +1,6 @@
 import { Link, NavLink, useLocation, useNavigate } from "react-router";
 import { ArrowUpRight, CarFront, ChevronRight, LogOut, ShieldCheck, X } from "lucide-react";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 import type { MouseEvent } from "react";
 import { user } from "../redux/fetchers/auth/authSlice";
 import { useLogout } from "../redux/fetchers/auth/useLogout";

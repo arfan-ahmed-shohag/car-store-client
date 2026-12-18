@@ -2,7 +2,7 @@ import { Link, NavLink } from "react-router";
 import { useEffect, useRef, useState } from "react";
 import { Heart, LogIn, LogOut, Menu, ShoppingBag, X } from "lucide-react";
 import { useSelector } from "react-redux";
-import { toast } from "react-toastify";
+import { toast } from "sonner";
 import { cn } from "../../lib/utils";
 import { Button } from "../../components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../../components/ui/collapsible";
