@@ -12,6 +12,7 @@ import type { RootState } from "../../redux/store";
 import { ThemeToggle } from "../component/themeToggle";
 import CurrencyToggle from "../checkout/CurrencyToggle";
 import BrandLogo from "./BrandLogo";
+import CartDrawer from "../cart/CartDrawer";
 import "./NavBar.css";
 
 const menuItems = [
@@ -23,6 +24,7 @@ const menuItems = [
 
 const NavBar = () => {
   const [isVisible, setIsVisible] = useState(false);
+  const [isCartOpen, setIsCartOpen] = useState(false);
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const userToken = useSelector(currentToken);
@@ -93,10 +95,10 @@ const NavBar = () => {
           <nav aria-label="Main navigation" className="site-header__desktop-nav">{navigationLinks()}</nav>
           <div className="site-header__actions">
             <CurrencyToggle className="site-header__currency" label="Display prices in" />
-            <Link to="/cart" className="site-header__icon" aria-label={cartCount ? `Cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : "Cart"} onClick={() => setIsVisible(false)}>
+            <button type="button" className="site-header__icon" aria-haspopup="dialog" aria-expanded={isCartOpen} aria-label={cartCount ? `Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : "Open cart"} onClick={() => { setIsVisible(false); setIsCartOpen(true); }}>
               <ShoppingBag aria-hidden="true" />
               {cartCount > 0 && <span className="site-header__badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>}
-            </Link>
+            </button>
             <ThemeToggle className="site-header__icon" />
             {userToken ? (
               <Button type="button" className="site-header__auth" onClick={handleLogout}><LogOut aria-hidden="true" /><span>Log out</span></Button>
@@ -120,6 +122,7 @@ const NavBar = () => {
         <CollapsibleContent id="main-navigation" className="site-header__mobile-nav" asChild>
           <nav aria-label="Mobile navigation"><div className="site-header__mobile-container">{navigationLinks()}</div></nav>
         </CollapsibleContent>
+        <CartDrawer open={isCartOpen} onOpenChange={setIsCartOpen} />
       </header>
     </Collapsible>
   );
