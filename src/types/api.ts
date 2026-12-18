@@ -1,0 +1,302 @@
+// Shapes returned by the AutoSphere API (Backend_NestJS). Keep in sync with its mappers.
+
+export type Currency = "USD" | "BDT";
+export type Money = Record<Currency, number>;
+
+export interface ApiEnvelope<T> {
+  success: boolean;
+  message: string;
+  data: T;
+  meta?: PageMeta;
+}
+
+export interface PageMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPage: number;
+}
+
+export interface Paged<T> {
+  items: T[];
+  meta: PageMeta;
+}
+
+export interface ApiError {
+  status: number;
+  data?: { success: false; message: string; errors?: string[] };
+}
+
+export type Role = "user" | "admin";
+
+export interface AuthUser {
+  id: string;
+  firstName: string;
+  lastName: string;
+  fullName: string;
+  email: string;
+  phoneNumber: string | null;
+  role: Role;
+  status: "active" | "blocked";
+  gender: string | null;
+  dateOfBirth: string | null;
+  location: string | null;
+  about: string | null;
+  district: string | null;
+  upazila: string | null;
+  postOffice: string | null;
+  postalCode: string | null;
+  avatarUrl: string | null;
+  lastLoginAt: string | null;
+  createdAt: string;
+}
+
+export interface AuthPayload {
+  accessToken: string;
+  user: AuthUser;
+}
+
+export interface ProductVariant {
+  id: string;
+  name: string;
+  /** Swatch hex colour. */
+  color: string;
+  colorName: string;
+  colorSlug: string;
+  stock: number;
+  inStock: boolean;
+  isDefault: boolean;
+  images: string[];
+}
+
+export interface ProductCard {
+  id: string;
+  slug: string;
+  name: string;
+  model: string;
+  year: number;
+  mileage: number;
+  description: string;
+  price: Money;
+  previousPrice: Money | null;
+  brand: string;
+  brandSlug: string;
+  category: string;
+  bodyType: string | null;
+  fuelType: string | null;
+  transmission: string | null;
+  condition: string | null;
+  rating: number;
+  ratingCount: number;
+  totalStock: number;
+  inStock: boolean;
+  isFeatured: boolean;
+  createdAt: string;
+  image: string | null;
+  variants: ProductVariant[];
+}
+
+export interface ProductDetail extends ProductCard {
+  sku: string;
+  engineSize: string | null;
+  longDescription: string;
+  tags: string[];
+  soldCount: number;
+  warranty: string | null;
+  availability: string | null;
+  features: string[];
+  deal: (Money & { endsAt: string }) | null;
+}
+
+export type OptionGroupKey =
+  | "brands" | "categories" | "bodyTypes" | "fuelTypes" | "transmissions"
+  | "conditions" | "colors" | "features" | "warranties" | "availability";
+
+export interface CatalogOption {
+  id: string;
+  group: OptionGroupKey;
+  name: string;
+  slug: string;
+  active: boolean;
+  color: string | null;
+  logoUrl: string | null;
+  logoScale: number | null;
+  sortOrder: number;
+  usageCount?: number;
+}
+
+export type CatalogOptions = Record<OptionGroupKey, CatalogOption[]> & { models: string[] };
+
+export interface HeroSlide {
+  id: string;
+  title: string;
+  subtitle: string | null;
+  description: string | null;
+  detail: string | null;
+  imageUrl: string;
+  imageAlt: string;
+  buttonLabel: string;
+  href: string;
+  sortOrder: number;
+  active: boolean;
+}
+
+export interface Promotion {
+  id: string;
+  eyebrow: string | null;
+  title: string;
+  description: string | null;
+  imageUrl: string;
+  imageAlt: string;
+  buttonLabel: string;
+  href: string;
+  sortOrder: number;
+  active: boolean;
+}
+
+export interface HomeContent {
+  heroSlides: HeroSlide[];
+  brands: CatalogOption[];
+  newArrivals: ProductCard[];
+  promotions: Promotion[];
+  featured: ProductCard[];
+  explore: ProductCard[];
+  deal: { id: string; price: Money; endsAt: string; product: ProductCard } | null;
+  newsletter: { title: string; description: string; backgroundImage: string; buttonLabel: string } | null;
+  cta: { title: string; description: string; image: string; buttonLabel: string; href: string } | null;
+}
+
+export type OrderStatus = "PENDING" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
+export type PaymentStatus = "UNPAID" | "PAID" | "FAILED" | "EXPIRED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+
+export interface OrderItem {
+  id: string;
+  productId: string;
+  productSlug: string;
+  variantId: string;
+  name: string;
+  variantName: string;
+  color: string | null;
+  image: string | null;
+  sku: string;
+  unitPrice: number;
+  quantity: number;
+  lineTotal: number;
+}
+
+export interface Order {
+  id: string;
+  number: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  currency: Currency;
+  subtotal: number;
+  total: number;
+  amountRefunded: number;
+  itemCount: number;
+  items: OrderItem[];
+  shipping: { name: string; phone: string; address: string; city: string; postalCode: string | null; country: string };
+  notes: string | null;
+  checkoutUrl: string | null;
+  canPay: boolean;
+  canCancel: boolean;
+  expiresAt: string | null;
+  paidAt: string | null;
+  cancelledAt: string | null;
+  deliveredAt: string | null;
+  createdAt: string;
+  customer?: { id: string; name: string; email: string; phone: string | null };
+}
+
+export interface Review {
+  id: string;
+  rating: number;
+  comment: string;
+  isVerifiedPurchase: boolean;
+  createdAt: string;
+  updatedAt: string;
+  author: { id: string; name: string };
+  product: { id: string; slug: string; name: string; image: string | null };
+}
+
+export interface AdminCustomer extends AuthUser {
+  orderCount: number;
+  totalSpent: Money;
+}
+
+export interface AdminProductRow {
+  id: string;
+  slug: string;
+  name: string;
+  sku: string;
+  model: string;
+  year: number;
+  status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+  totalStock: number;
+  isFeatured: boolean;
+  updatedAt: string;
+  brand: string;
+  category: string;
+  price: Money;
+  colorCount: number;
+  image: string | null;
+}
+
+export interface AdminVariant {
+  id?: string;
+  colorId: string;
+  name: string;
+  sku?: string;
+  stock: number;
+  isDefault: boolean;
+  active: boolean;
+  color?: string;
+  colorName?: string;
+  images: { id?: string; url: string; publicId?: string | null; alt?: string | null }[];
+}
+
+export interface AdminProduct extends ProductDetail {
+  status: "DRAFT" | "PUBLISHED" | "ARCHIVED";
+  showInExplore: boolean;
+  priceUsd: number;
+  compareAtPriceUsd: number | null;
+  priceBdt: number;
+  compareAtPriceBdt: number | null;
+  brandId: string;
+  categoryId: string;
+  bodyTypeId: string | null;
+  fuelTypeId: string | null;
+  transmissionId: string | null;
+  conditionId: string | null;
+  warrantyId: string | null;
+  availabilityId: string | null;
+  featureIds: string[];
+  variants: (ProductVariant & AdminVariant)[];
+}
+
+export interface DashboardOverview {
+  period: "week" | "month" | "quarter";
+  range: { start: string; end: string };
+  revenue: Money & { change: Money };
+  orders: { count: number; change: number; toFulfil: number };
+  customers: { total: number; new: number };
+  inventory: { units: number; products: number };
+  series: { date: string; USD: number; BDT: number; orders: number }[];
+  stockByBodyType: { label: string; units: number }[];
+  lowStock: { variantId: string; productId: string; name: string; variantName: string; stock: number; image: string | null }[];
+  recentOrders: Order[];
+  bestsellers: ProductCard[];
+  salesByBrand: { brand: string; units: number }[];
+  activities: { type: string; title: string; description: string; at: string }[];
+}
+
+export interface UploadSignature {
+  timestamp: number;
+  folder: string;
+  allowed_formats: string;
+  signature: string;
+  apiKey: string;
+  cloudName: string;
+  uploadUrl: string;
+  maxFileSizeBytes: number;
+}
