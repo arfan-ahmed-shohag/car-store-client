@@ -1,6 +1,6 @@
 import { Link, NavLink } from "react-router";
 import { useEffect, useRef, useState } from "react";
-import { LogIn, LogOut, Menu, ShoppingBag, X } from "lucide-react";
+import { Heart, LogIn, LogOut, Menu, ShoppingBag, X } from "lucide-react";
 import { useSelector } from "react-redux";
 import { toast } from "react-toastify";
 import { cn } from "../../lib/utils";
@@ -13,6 +13,7 @@ import { ThemeToggle } from "../component/themeToggle";
 import CurrencyToggle from "../checkout/CurrencyToggle";
 import BrandLogo from "./BrandLogo";
 import CartDrawer from "../cart/CartDrawer";
+import { useWishlist } from "../../redux/fetchers/wishlist/useWishlist";
 import "./NavBar.css";
 
 const menuItems = [
@@ -31,6 +32,7 @@ const NavBar = () => {
   const userInfo = useSelector(user);
   const logout = useLogout();
   const cartCount = useSelector((state: RootState) => state.shopping.cart.reduce((sum, item) => sum + item.quantity, 0));
+  const wishlistCount = useWishlist().items.length;
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
@@ -73,9 +75,10 @@ const NavBar = () => {
     ? [...menuItems, { label: "Dashboard", path: `/${userInfo?.role}/dashboard` }]
     : menuItems;
 
-  const navigationLinks = () => (
+  // On phones the wishlist icon is hidden from the crowded header, so the menu links to it instead.
+  const navigationLinks = (mobile = false) => (
     <ul className="site-header__links">
-      {navigationItems.map((item) => (
+      {(mobile ? [...navigationItems, { label: wishlistCount ? `Wishlist (${wishlistCount})` : "Wishlist", path: "/wishlist" }] : navigationItems).map((item) => (
         <li key={item.path}>
           <NavLink to={item.path} end={item.path === "/"} className={linkClassName} onClick={() => setIsVisible(false)}>
             {item.label}
@@ -95,6 +98,10 @@ const NavBar = () => {
           <nav aria-label="Main navigation" className="site-header__desktop-nav">{navigationLinks()}</nav>
           <div className="site-header__actions">
             <CurrencyToggle className="site-header__currency" label="Display prices in" />
+            <Link to="/wishlist" className="site-header__icon site-header__wishlist" aria-label={wishlistCount ? `Wishlist, ${wishlistCount} ${wishlistCount === 1 ? "car" : "cars"}` : "Wishlist"} title="Wishlist" onClick={() => setIsVisible(false)}>
+              <Heart aria-hidden="true" />
+              {wishlistCount > 0 && <span className="site-header__badge" aria-hidden="true">{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
+            </Link>
             <button type="button" className="site-header__icon" aria-haspopup="dialog" aria-expanded={isCartOpen} aria-label={cartCount ? `Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : "Open cart"} onClick={() => { setIsVisible(false); setIsCartOpen(true); }}>
               <ShoppingBag aria-hidden="true" />
               {cartCount > 0 && <span className="site-header__badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>}
@@ -120,7 +127,7 @@ const NavBar = () => {
           </div>
         </div>
         <CollapsibleContent id="main-navigation" className="site-header__mobile-nav" asChild>
-          <nav aria-label="Mobile navigation"><div className="site-header__mobile-container">{navigationLinks()}</div></nav>
+          <nav aria-label="Mobile navigation"><div className="site-header__mobile-container">{navigationLinks(true)}</div></nav>
         </CollapsibleContent>
         <CartDrawer open={isCartOpen} onOpenChange={setIsCartOpen} />
       </header>
