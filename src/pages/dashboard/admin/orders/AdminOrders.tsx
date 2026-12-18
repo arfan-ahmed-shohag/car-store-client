@@ -1,9 +1,10 @@
 import { useState } from "react";
+import { SummaryNoteSkeleton, SummaryValueSkeleton, TableSkeleton } from "../../components/DashboardSkeletons";
 import { Link, useSearchParams } from "react-router";
 import { ArrowRight, ArrowUpRight, PackageCheck, Truck, Undo2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { AdminSelect } from "../../components/AdminControls";
-import { EmptyState, LoadingState, Modal, OrderStatusBadge, PageHeading, PaymentStatusBadge, SearchField } from "../../components/DashboardUi";
+import { EmptyState, Modal, OrderStatusBadge, PageHeading, PaymentStatusBadge, SearchField } from "../../components/DashboardUi";
 import DashboardPagination from "../../components/DashboardPagination";
 import { OrderDetails, OrderItemsCell } from "../../components/OrderParts";
 import { formatDate, orderStatusLabel, paymentStatusLabel } from "../../components/dashboardFormat";
@@ -30,7 +31,7 @@ export default function AdminOrders() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState<Order | null>(null);
   const debouncedSearch = useDebouncedValue(search.trim());
-  const { data: summary } = useGetAdminOrderSummaryQuery();
+  const { data: summary, isError: summaryFailed } = useGetAdminOrderSummaryQuery();
   const { data, isLoading, isFetching, isError, refetch } = useGetAdminOrdersQuery({
     page, limit: PAGE_SIZE, search: debouncedSearch || undefined, status: status || undefined, paymentStatus: payment || undefined,
   });
@@ -91,7 +92,7 @@ export default function AdminOrders() {
         <Link className="admin-button admin-button--secondary" to="/admin/get-all-products">Browse inventory <ArrowRight aria-hidden="true" /></Link>
       </PageHeading>
       <div className="admin-summary-cards">
-        {cards.map((item) => <article key={item.title}><p>{item.title}</p><strong>{item.count ?? "—"}</strong><span>{item.note}</span></article>)}
+        {cards.map((item) => <article key={item.title}><p>{item.title}</p><strong>{summary || summaryFailed ? item.count ?? "—" : <SummaryValueSkeleton />}</strong><span>{summary || summaryFailed ? item.note : <SummaryNoteSkeleton />}</span></article>)}
       </div>
       <section className="admin-panel" aria-label="Orders list" aria-busy={isFetching}>
         <div className="admin-tabs" aria-label="Filter order status">
@@ -110,7 +111,7 @@ export default function AdminOrders() {
             </AdminSelect>
           </label>
         </div>
-        {isLoading ? <LoadingState /> : isError ? (
+        {isLoading ? <TableSkeleton label="Loading orders…" columns={["Order", "Customer", "Vehicle", "Payment", "Status", { label: "Total", right: true }, { label: "Details", srOnly: true }]} /> : isError ? (
           <EmptyState title="We couldn't load orders" description="Please try again."><button type="button" className="admin-button admin-button--secondary" onClick={() => refetch()}>Try again</button></EmptyState>
         ) : orders.length ? (
           <div className="admin-table-scroll">

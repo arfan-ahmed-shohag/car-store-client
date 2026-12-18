@@ -1,4 +1,5 @@
 import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from "react";
+import { PageSkeleton } from "../pages/dashboard/components/DashboardSkeletons";
 
 // Admin screens load on demand, so storefront visitors never download them.
 const AdminDashboard = lazy(() => import("../pages/dashboard/admin/adminDashboard/AdminDashboard"));
@@ -12,7 +13,7 @@ const AdminProfile = lazy(() => import("../pages/dashboard/admin/account/AdminAc
 const AdminCreateAccount = lazy(() => import("../pages/dashboard/admin/account/AdminAccount").then((module) => ({ default: module.AdminCreateAccount })));
 
 const page = (Component: LazyExoticComponent<ComponentType>) => (
-  <Suspense fallback={<p role="status" style={{ padding: 24, color: "var(--dashboard-muted, #777)" }}>Loading…</p>}>
+  <Suspense fallback={<PageSkeleton />}>
     <Component />
   </Suspense>
 );

@@ -1,6 +1,7 @@
 import { catalogRanges, type CatalogFilters, type MultiFilter } from "../data/catalog";
 import CatalogFilterGroup from "./CatalogFilterGroup";
 import CatalogRangeFilter from "./CatalogRangeFilter";
+import { Sk } from "../../../components/skeleton/Sk";
 import type { CatalogOptions, Currency } from "../../../types/api";
 
 interface Props {
@@ -34,7 +35,11 @@ export default function CatalogFilterFields({ id, filters, options, currency, on
     (list ?? []).map((option) => ({ value: option.slug, label: option.name, color: option.color }));
 
   const checkboxes = (field: MultiFilter, choices: Choice[]) => (
-    choices.length === 0 ? <p className="catalog-filter__empty">No options yet</p> : (
+    !options ? (
+      <div className="catalog-filter__options" aria-hidden="true">
+        {[62, 48, 70, 55].map((width) => <div className="catalog-filter__option" key={width}><Sk w={16} h={16} /><Sk w={`${width}%`} h={12} /></div>)}
+      </div>
+    ) : choices.length === 0 ? <p className="catalog-filter__empty">No options yet</p> : (
       <div className="catalog-filter__options">
         {choices.map((choice) => (
           <label className="catalog-filter__option" key={choice.value}>

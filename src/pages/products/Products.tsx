@@ -3,6 +3,7 @@ import { useSearchParams } from "react-router";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ChevronDown, ChevronLeft, ChevronRight, Search, SlidersHorizontal, X } from "lucide-react";
 import CatalogCarCard from "./components/CatalogCarCard";
+import { CatalogCardSkeleton } from "../../components/skeleton/CarCardSkeletons";
 import CatalogFilterFields from "./components/CatalogFilters";
 import {
   CATALOG_PAGE_SIZE, catalogFilterLabels, catalogRanges, catalogSortOptions, createCatalogFilters,
@@ -150,7 +151,7 @@ const Products = () => {
             ) : (
               <div className="catalog-grid" aria-busy={isFetching}>
                 {isFetching && cars.length === 0
-                  ? Array.from({ length: CATALOG_PAGE_SIZE / 2 }, (_, index) => <div key={index} className="car-collection__skeleton" aria-hidden="true" />)
+                  ? Array.from({ length: CATALOG_PAGE_SIZE / 2 }, (_, index) => <CatalogCardSkeleton key={index} />)
                   : cars.map((car) => <CatalogCarCard key={car.id} car={car} />)}
               </div>
             )}

@@ -1,8 +1,9 @@
 import { useState, type FormEvent } from "react";
+import { TableSkeleton } from "../../components/DashboardSkeletons";
 import { Check, Pencil, Plus, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminSelect } from "../../components/AdminControls";
-import { Badge, EmptyState, LoadingState, Modal, SearchField } from "../../components/DashboardUi";
+import { Badge, EmptyState, Modal, SearchField } from "../../components/DashboardUi";
 import { formatDate } from "../../components/dashboardFormat";
 import { useDebouncedValue } from "../../components/useDebouncedValue";
 import { useGetAdminProductsQuery } from "../../../../redux/fetchers/admin/adminApi";
@@ -86,7 +87,7 @@ export default function DealsPanel() {
         <p className="admin-form-note">The live deal with the nearest end date is featured on the home page with a countdown, and its price is used at checkout.</p>
         <button type="button" className="admin-button admin-button--primary" onClick={() => open()}><Plus aria-hidden="true" />Add deal</button>
       </div>
-      {isLoading ? <LoadingState /> : isError ? (
+      {isLoading ? <TableSkeleton rows={3} lead="media" label="Loading deals…" columns={["Product", "Deal price", "Regular price", "Runs", "Status", { label: "Actions", right: true }]} /> : isError ? (
         <EmptyState title="We couldn't load deals" description="Please try again."><button type="button" className="admin-button admin-button--secondary" onClick={() => refetch()}>Try again</button></EmptyState>
       ) : deals.length ? (
         <div className="admin-table-scroll">

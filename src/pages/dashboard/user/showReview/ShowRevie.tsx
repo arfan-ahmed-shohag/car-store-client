@@ -1,4 +1,5 @@
 import { useState, type FormEvent } from "react";
+import { TableSkeleton } from "../../components/DashboardSkeletons";
 import { Link } from "react-router";
 import { Check, Pencil, Trash2 } from "lucide-react";
 import ReactStars from "react-rating-stars-component";
@@ -7,7 +8,7 @@ import { useDeleteMyReviewMutation, useGetMyReviewsQuery, useUpdateMyReviewMutat
 import { apiErrorMessage } from "../../../../redux/api/baseApi";
 import type { Review } from "../../../../types/api";
 import DashboardPagination from "../../components/DashboardPagination";
-import { EmptyState, LoadingState, Modal, PageHeading, Stars } from "../../components/DashboardUi";
+import { EmptyState, Modal, PageHeading, Stars } from "../../components/DashboardUi";
 import { formatDate } from "../../components/dashboardFormat";
 
 const PAGE_SIZE = 8;
@@ -62,7 +63,7 @@ const ShowReview = () => {
       <PageHeading eyebrow="Your voice" title="My reviews" description="Reviews you've shared about the cars you've seen or bought." />
 
       <section className="admin-panel" aria-label="Your reviews">
-        {isLoading ? <LoadingState label="Loading your reviews…" /> : isError ? (
+        {isLoading ? <TableSkeleton lead="media" label="Loading your reviews…" columns={["Car", "Rating", "Review", "Date", { label: "Actions", right: true }]} /> : isError ? (
           <EmptyState title="We couldn't load your reviews" description="Please check your connection and try again."><button type="button" className="admin-button admin-button--secondary" onClick={() => refetch()}>Try again</button></EmptyState>
         ) : reviews.length === 0 ? (
           <EmptyState title="No reviews yet" description="Share your thoughts on a car's page to help other drivers."><Link className="admin-button admin-button--primary" to="/products">Browse cars</Link></EmptyState>
