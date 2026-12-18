@@ -127,6 +127,7 @@
 .arrival-card__action svg { width: 20px; height: 20px; }
 .arrival-card__action:hover { background: #f57c1f; color: #fff; }
 .arrival-card__action[data-saved="true"] { color: #ed2446; }
+.arrival-card__action[data-comparing="true"] { background: #f57c1f; color: #fff; }
 .arrival-card__action:focus-visible,
 .arrival-card__swatch:focus-visible { outline: 2px solid #f57c1f; outline-offset: 3px; }
 .arrival-card__swatch {

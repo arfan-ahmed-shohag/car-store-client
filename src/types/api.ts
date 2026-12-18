@@ -160,6 +160,11 @@ export interface ProductCard {
   variants: ProductVariant[];
 }
 
+/** A saved car, as the wishlist API returns it. */
+export interface WishlistCar extends ProductCard {
+  savedAt: string;
+}
+
 export interface ProductDetail extends ProductCard {
   sku: string;
   engineSize: string | null;
@@ -310,6 +315,8 @@ export interface AdminProductRow {
   category: string;
   price: Money;
   colorCount: number;
+  /** How many customers saved this car to their wishlist. */
+  wishlistCount: number;
   image: string | null;
 }
 
