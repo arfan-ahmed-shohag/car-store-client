@@ -1,4 +1,4 @@
-import { AdminSelect, AdminNumberInput } from "./AdminControls";
+import { AdminSelect, AdminNumberInput } from "../../components/AdminControls";
 import { useRef, useState, type ChangeEvent, type FormEvent } from "react";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowLeft, Check, ImagePlus, Plus, Save, Settings2, X } from "lucide-react";

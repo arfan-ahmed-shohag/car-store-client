@@ -1,4 +1,4 @@
-import { AdminSelect } from "./AdminControls";
+import { AdminSelect } from "../../components/AdminControls";
 import { useState } from "react";
 import { ArrowUpRight, Mail, MapPin, Users } from "lucide-react";
 import { AdminBadge, AdminCustomerAvatar, AdminEmpty, AdminModal, AdminPageHeading, AdminSearch } from "./AdminUi";

@@ -1,4 +1,4 @@
-import { AdminSelect } from "./AdminControls";
+import { AdminSelect } from "../../components/AdminControls";
 import { useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, CarFront, Pencil, Plus, Settings2 } from "lucide-react";
