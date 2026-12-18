@@ -1,7 +1,7 @@
 import AdminDashboard from "../pages/dashboard/admin/adminDashboard/AdminDashboard";
 import { AdminCreateAccount, AdminProfile } from "../pages/dashboard/admin/demo/AdminAccount";
 import AdminProducts from "../pages/dashboard/admin/products/AdminProducts";
-import AdminOrders from "../pages/dashboard/admin/demo/AdminOrders";
+import AdminOrders from "../pages/dashboard/admin/orders/AdminOrders";
 import AdminCustomers from "../pages/dashboard/admin/demo/AdminCustomers";
 import AdminProductEditor from "../pages/dashboard/admin/products/AdminProductEditor";
 import ProductSettings from "../pages/dashboard/admin/settings/ProductSettings";
