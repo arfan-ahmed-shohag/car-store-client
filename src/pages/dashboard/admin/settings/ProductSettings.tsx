@@ -20,12 +20,13 @@ export default function ProductSettings() {
   const [error, setError] = useState("");
   const [logoUrl, setLogoUrl] = useState("");
   const [uploading, setUploading] = useState(false);
-  const { data, isLoading, isError, refetch } = useGetAdminOptionsQuery(group.id);
+  // currentData belongs to this group only, so a failed load never shows the previous group's rows.
+  const { data, currentData, isFetching, isError, refetch } = useGetAdminOptionsQuery(group.id);
   const [createOption, { isLoading: creating }] = useCreateOptionMutation();
   const [updateOption, { isLoading: updating }] = useUpdateOptionMutation();
   const [deleteOption, { isLoading: removing }] = useDeleteOptionMutation();
   const [getSignature] = useGetUploadSignatureMutation();
-  const items = data?.items ?? [];
+  const items = currentData?.items ?? [];
   const filtered = items.filter((item) => item.name.toLowerCase().includes(search.trim().toLowerCase()) && (status === "all" || (status === "active") === item.active));
   const active = items.filter((item) => item.active).length;
 
@@ -116,7 +117,7 @@ export default function ProductSettings() {
             <SearchField value={search} onChange={setSearch} placeholder={`Search ${group.name.toLowerCase()}…`} />
             <label className="admin-select"><span className="sr-only">Option status</span><AdminSelect value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></AdminSelect></label>
           </div>
-          {isLoading ? <LoadingState /> : isError ? (
+          {isFetching && !currentData ? <LoadingState /> : isError ? (
             <EmptyState title="We couldn't load these options" description="Please try again."><button type="button" className="admin-button admin-button--secondary" onClick={() => refetch()}>Try again</button></EmptyState>
           ) : filtered.length ? (
             <div className="admin-table-scroll">
