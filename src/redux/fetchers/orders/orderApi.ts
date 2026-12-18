@@ -1,10 +1,11 @@
 import { baseApi, unwrap, unwrapPage } from "../../api/baseApi";
-import type { Currency, Order, OrderStatus, Paged } from "../../../types/api";
+import type { Currency, LocationInput, Order, OrderStatus, Paged } from "../../../types/api";
 
 export interface CreateOrderInput {
   items: { variantId: string; quantity: number }[];
   currency: Currency;
-  shipping: { name: string; phone: string; address: string; city: string; postalCode?: string; country?: string };
+  /** A saved address, or a new one (optionally saved to the address book). */
+  shipping: { addressId: string } | (LocationInput & { name: string; phone: string; line1: string; line2?: string; saveAddress?: boolean });
   notes?: string;
 }
 
