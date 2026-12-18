@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from "react-router";
-import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, CarFront, Check, ChevronRight, Fuel, Gauge, LoaderCircle, Minus, Plus, Settings2, ShoppingBag, ShoppingCart } from "lucide-react";
+import { ArrowDown, ArrowRight, ArrowUpRight, CalendarDays, CarFront, Check, ChevronRight, Fuel, Gauge, Minus, Plus, Settings2, ShoppingBag, ShoppingCart } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ChangeEvent, PointerEvent } from "react";
 import { toast } from "sonner";
@@ -12,6 +12,7 @@ import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { displayVariants } from "../../utils/productDisplay";
 import type { CheckoutState } from "../checkout/Checkout";
 import ReviewForm from "./ReviewForm";
+import { CarDetailsSkeleton, ReviewsSkeleton, SimilarCarsSkeleton } from "./DetailsSkeletons";
 import "./ViewDetails.css";
 
 const displayValue = (value: string | number | null | undefined) => (value === null || value === undefined ? "" : String(value)).trim() || "—";
@@ -39,7 +40,7 @@ const ViewDetails = () => {
   }, [id]);
 
   if (isLoading || (isFetching && !product)) {
-    return <main className="car-details" aria-busy="true"><div className="car-details__loading" role="status"><LoaderCircle className="animate-spin" aria-hidden="true" /><p>Loading car details…</p></div></main>;
+    return <CarDetailsSkeleton />;
   }
   if (productError || !product) {
     return (
@@ -236,7 +237,7 @@ const ViewDetails = () => {
 
             <section className="car-reviews" aria-labelledby="car-reviews-title">
               <div className="car-details__heading"><p className="car-details__eyebrow">From the driver’s seat</p><h2 id="car-reviews-title">Customer reviews <span>({reviewCount})</span></h2></div>
-              {reviewLoading ? <p className="car-details__empty" role="status">Loading reviews…</p> : reviewError ? <p className="car-details__empty">Reviews are unavailable right now. Please try again later.</p> : reviews.length === 0 ? <p className="car-details__empty">No reviews yet. Be the first to share your thoughts about this car.</p> : (
+              {reviewLoading ? <ReviewsSkeleton /> : reviewError ? <p className="car-details__empty">Reviews are unavailable right now. Please try again later.</p> : reviews.length === 0 ? <p className="car-details__empty">No reviews yet. Be the first to share your thoughts about this car.</p> : (
                 <div className="car-reviews__list">{reviews.map((item) => <article className="car-review" key={item.id}><ReactStars count={5} value={item.rating} size={20} edit={false} activeColor="#f57c1f" /><p>{item.comment}</p><div className="car-review__author"><span>{item.author.name}{item.isVerifiedPurchase && <span className="car-review__verified"><Check aria-hidden="true" />Verified buyer</span>}</span><time dateTime={item.createdAt}>{new Date(item.createdAt).toLocaleDateString("en-US", { year: "numeric", month: "long" })}</time></div></article>)}</div>
               )}
               <ReviewForm key={product.id} productId={product.id} />
@@ -245,7 +246,7 @@ const ViewDetails = () => {
 
           <aside className="car-similar" aria-labelledby="similar-cars-title">
             <div className="car-details__heading"><p className="car-details__eyebrow">Keep exploring</p><h2 id="similar-cars-title">You may also like</h2></div>
-            {similarLoading ? <p className="car-details__empty" role="status">Finding more cars…</p> : similarError ? <p className="car-details__empty">More cars are unavailable right now.</p> : similarCars.length === 0 ? <p className="car-details__empty">No recommendations available yet.</p> : (
+            {similarLoading ? <SimilarCarsSkeleton /> : similarError ? <p className="car-details__empty">More cars are unavailable right now.</p> : similarCars.length === 0 ? <p className="car-details__empty">No recommendations available yet.</p> : (
               <div className="car-similar__list">{similarCars.map((car) => <Link key={car.id} to={`/view-details/${car.slug}`} className="car-similar__card"><div className="car-similar__image">{car.image ? <img src={car.image} alt="" loading="lazy" /> : <CarFront aria-hidden="true" />}</div><div><h3>{car.name}</h3><p>{formatPrice(car.price, currency)}</p></div><ArrowRight aria-hidden="true" /></Link>)}</div>
             )}
           </aside>
