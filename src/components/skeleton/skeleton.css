@@ -12,6 +12,11 @@
   background-size: 200% 100%;
   animation: sk-shimmer 1.4s ease-in-out infinite;
 }
+/* On light tinted surfaces (an image placeholder with text over it). */
+.sk--ink {
+  --sk-base: rgb(0 0 0 / 7%);
+  --sk-shine: rgb(0 0 0 / 12%);
+}
 /* On dark surfaces (hero, image banners, dashboard dark theme). */
 .sk--dark,
 .dark .sk {
