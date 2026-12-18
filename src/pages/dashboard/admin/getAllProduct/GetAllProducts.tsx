@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { useGetAllCarsQuery } from "../../../../redux/fetchers/cars/carApi";
-import { Cars } from "../../../products/Products";
+import type { Cars } from "../../../../types/legacy";
 import Loader from "../../../shared/Loader";
 import GetAllProductBody from "./GetAllProductBody";
 import { FaSortAmountDown } from "react-icons/fa";

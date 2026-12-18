@@ -1,6 +1,6 @@
 import { useGetIndividualOrderQuery } from "../../../../redux/fetchers/orders/orderApi";
 import OrderBody from "./OrderBody";
-import { Cars } from "../../../products/Products";
+import type { Cars } from "../../../../types/legacy";
 import Loader from "../../../shared/Loader";
 import { TUser } from "../../admin/getAllUser/GetAllUser";
 
