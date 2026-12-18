@@ -1,11 +1,13 @@
 import { Link } from "react-router";
+import { Sk } from "../../../../components/skeleton/Sk";
+import { SummaryCardsSkeleton, TableSkeleton } from "../../components/DashboardSkeletons";
 import { ArrowRight, CreditCard } from "lucide-react";
 import { useAppSelector } from "../../../../redux/hooks";
 import { user as selectUser } from "../../../../redux/fetchers/auth/authSlice";
 import { formatMoney, selectCurrency } from "../../../../redux/fetchers/currency/currencySlice";
 import { useGetMyDashboardQuery } from "../../../../redux/fetchers/account/accountApi";
 import { useGetMyOrdersQuery } from "../../../../redux/fetchers/orders/orderApi";
-import { Avatar, EmptyState, LoadingState, OrderStatusBadge, PageHeading, PaymentStatusBadge } from "../../components/DashboardUi";
+import { Avatar, EmptyState, OrderStatusBadge, PageHeading, PaymentStatusBadge } from "../../components/DashboardUi";
 import { formatDate } from "../../components/dashboardFormat";
 import { OrderItemsCell } from "../../components/OrderParts";
 import { usePayForOrder } from "../../components/usePayForOrder";
@@ -34,7 +36,17 @@ const UserDashboard = () => {
         <Link className="admin-button admin-button--primary" to="/products">Find your next car <ArrowRight aria-hidden="true" /></Link>
       </PageHeading>
 
-      {isLoading ? <LoadingState label="Loading your summary…" /> : (
+      {isLoading ? (
+        <>
+          <SummaryCardsSkeleton count={cards.length} />
+          <section className="admin-panel" aria-hidden="true">
+            <div className="admin-panel__heading">
+              <div className="admin-person"><Sk w={40} h={40} className="sk-circle" /><div style={{ display: "grid", gap: 8 }}><Sk w={160} h={16} /><Sk w={200} h={12} /></div></div>
+              <div style={{ display: "grid", gap: 8, justifyItems: "end" }}><Sk w={70} h={12} /><Sk w={120} h={20} /></div>
+            </div>
+          </section>
+        </>
+      ) : (
         <>
           <div className="admin-summary-cards">
             {cards.map((item) => <article key={item.title}><p>{item.title}</p><strong>{item.count}</strong><span>{item.note}</span></article>)}
@@ -81,7 +93,7 @@ const UserDashboard = () => {
           <div><h3 id="recent-orders-title">Recent orders</h3><p>Your latest purchases.</p></div>
           <Link className="admin-text-link" to="/user/order">View all <ArrowRight aria-hidden="true" /></Link>
         </div>
-        {ordersLoading ? <LoadingState /> : !recent?.items.length ? (
+        {ordersLoading ? <TableSkeleton rows={4} label="Loading your orders…" columns={["Order", "Cars", "Payment", "Status", { label: "Total", right: true }]} /> : !recent?.items.length ? (
           <EmptyState title="No orders yet" description="When you buy a car, you can follow it here." />
         ) : (
           <div className="admin-table-scroll">
