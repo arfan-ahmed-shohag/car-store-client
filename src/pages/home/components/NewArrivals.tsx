@@ -1,13 +1,14 @@
 import CarCollectionSection from "./CarCollectionSection";
-import { demoNewArrivals, type ArrivalCar } from "../data/newArrivals";
+import type { ProductCard } from "../../../types/api";
 
-const NewArrivals = ({ cars = demoNewArrivals }: { cars?: readonly ArrivalCar[] }) => {
+const NewArrivals = ({ cars, loading }: { cars: readonly ProductCard[]; loading?: boolean }) => {
   return (
     <CarCollectionSection
       id="new-arrivals"
       title="New arrivals"
       description="Find your next drive in our latest collection."
       cars={cars}
+      loading={loading}
       badgeLabel="New"
       previewLabel="New arrival"
     />

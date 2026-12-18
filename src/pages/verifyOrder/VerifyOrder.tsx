@@ -1,167 +1,158 @@
-import { CheckCircle, AlertCircle } from "lucide-react";
+import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { Button } from "../../components/ui/button";
-import { Badge } from "../../components/ui/badge";
-import { useVerifyOrderQuery } from "../../redux/fetchers/orders/orderApi";
-import {
-  Card,
-  CardContent,
-  CardFooter,
-  CardHeader,
-  CardTitle,
-} from "../../components/ui/card";
-import Loader from "../shared/Loader";
+import { AlertTriangle, ArrowRight, CheckCircle2, Clock, CreditCard, LoaderCircle, XCircle } from "lucide-react";
+import { toast } from "sonner";
+import { useCancelMyOrderMutation, useGetCheckoutResultQuery, useGetOrderQuery, usePayOrderMutation } from "../../redux/fetchers/orders/orderApi";
+import { formatMoney } from "../../redux/fetchers/currency/currencySlice";
+import { apiErrorMessage } from "../../redux/api/baseApi";
+import type { Order } from "../../types/api";
+import "../checkout/Checkout.css";
 
-interface OrderData {
-  id: number;
-  order_id: string;
-  currency: string;
-  amount: number;
-  payable_amount: number;
-  discsount_amount: number | null;
-  disc_percent: number;
-  received_amount: string;
-  usd_amt: number;
-  usd_rate: number;
-  is_verify: number;
-  card_holder_name: string | null;
-  card_number: string | null;
-  phone_no: string;
-  bank_trx_id: string;
-  invoice_no: string;
-  bank_status: string;
-  customer_order_id: string;
-  sp_code: string;
-  sp_message: string;
-  name: string;
-  email: string;
-  address: string;
-  city: string;
-  value1: string | null;
-  value2: string | null;
-  value3: string | null;
-  value4: string | null;
-  transaction_status: string | null;
-  method: string;
-  date_time: string;
-}
+const SESSION_RE = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+/** Stripe confirms most payments within seconds; stop checking after about half a minute. */
+const MAX_POLLS = 10;
 
+/**
+ * Stripe sends customers here after paying (?session_id=…) or after leaving the payment
+ * page (?order_id=…&cancelled=1). The page only shows what the server reports: an order
+ * counts as paid once Stripe has confirmed it, never because of this URL.
+ */
 export default function VerifyOrder() {
   const [searchParams] = useSearchParams();
+  const sessionId = searchParams.get("session_id") ?? "";
+  const orderId = searchParams.get("order_id") ?? "";
+  const validSession = SESSION_RE.test(sessionId);
+  const validOrder = UUID_RE.test(orderId);
+  const [polls, setPolls] = useState(0);
+  const [stillUnpaid, setStillUnpaid] = useState(false);
 
-  const { isLoading, data } = useVerifyOrderQuery(
-    searchParams.get("order_id"),
-    {
-      refetchOnMountOrArgChange: true,
+  const result = useGetCheckoutResultQuery(sessionId, {
+    skip: !validSession,
+    pollingInterval: validSession && stillUnpaid && polls < MAX_POLLS ? 3000 : 0,
+    refetchOnMountOrArgChange: true,
+  });
+  const cancelled = useGetOrderQuery(orderId, { skip: validSession || !validOrder, refetchOnMountOrArgChange: true });
+  const query = validSession ? result : cancelled;
+  const order = query.currentData;
+
+  useEffect(() => {
+    if (!validSession || !result.currentData) return;
+    const unpaid = result.currentData.paymentStatus === "UNPAID" && result.currentData.status === "PENDING";
+    setStillUnpaid(unpaid);
+    if (unpaid) setPolls((count) => count + 1);
+  }, [validSession, result.currentData, result.fulfilledTimeStamp]);
+
+  useEffect(() => {
+    const previousTitle = document.title;
+    document.title = "Your order | AutoSphere";
+    return () => { document.title = previousTitle; };
+  }, []);
+
+  if (!validSession && !validOrder) {
+    return <Shell icon={<AlertTriangle aria-hidden="true" />} title="We couldn't find that order" text="This link is incomplete. You can see all of your orders in your account." />;
+  }
+  if (query.isLoading) {
+    return <Shell icon={<LoaderCircle className="animate-spin" aria-hidden="true" />} title="Checking your payment…" text="This only takes a moment." />;
+  }
+  if (query.isError || !order) {
+    return <Shell icon={<AlertTriangle aria-hidden="true" />} title="We couldn't load this order" text={apiErrorMessage(query.error, "Please try again, or check your orders in your account.")} retry={() => query.refetch()} />;
+  }
+
+  return <OrderResult order={order} cameBackFromStripe={validSession} checking={validSession && stillUnpaid && polls < MAX_POLLS} />;
+}
+
+function OrderResult({ order, cameBackFromStripe, checking }: { order: Order; cameBackFromStripe: boolean; checking: boolean }) {
+  const [payOrder, { isLoading: paying }] = usePayOrderMutation();
+  const [cancelOrder, { isLoading: cancelling }] = useCancelMyOrderMutation();
+  const paid = order.paymentStatus === "PAID";
+
+  const pay = async () => {
+    try {
+      const { checkoutUrl } = await payOrder(order.id).unwrap();
+      window.location.assign(checkoutUrl);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "We couldn't open the payment page. Please try again."));
     }
-  );
+  };
+  const cancel = async () => {
+    try {
+      await cancelOrder(order.id).unwrap();
+      toast.success(`Order ${order.number} was cancelled.`);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "We couldn't cancel this order. Please try again."));
+    }
+  };
 
-  const orderData: OrderData = data?.data?.[0];
+  let icon = <Clock aria-hidden="true" />;
+  let title = "Your order is waiting for payment";
+  let text = order.expiresAt ? `We're holding your cars until ${new Date(order.expiresAt).toLocaleString()}.` : "";
+  if (paid) {
+    icon = <CheckCircle2 aria-hidden="true" />;
+    title = "Thank you! Your payment was successful";
+    text = "We've received your payment and our team will contact you about delivery.";
+  } else if (checking) {
+    icon = <LoaderCircle className="animate-spin" aria-hidden="true" />;
+    title = "Confirming your payment…";
+    text = "Stripe is confirming your payment. This page updates on its own.";
+  } else if (order.status === "CANCELLED" || order.paymentStatus === "EXPIRED") {
+    icon = <XCircle aria-hidden="true" />;
+    title = "This order is no longer active";
+    text = "It was cancelled or its payment time ran out, and the cars were released. You can place a new order any time.";
+  } else if (order.paymentStatus === "REFUNDED" || order.paymentStatus === "PARTIALLY_REFUNDED") {
+    icon = <CreditCard aria-hidden="true" />;
+    title = "This order was refunded";
+    text = "The refund goes back to your original payment method.";
+  } else if (!cameBackFromStripe) {
+    title = "Payment not completed";
+    text = `You left the payment page before paying. ${text}`;
+  }
 
-  return isLoading ? (
-    <Loader />
-  ) : (
-    <div className="flex items-center justify-center min-h-[calc(100vh-282px)]">
-      <div className="container mx-auto p-4">
-        <h1 className="text-3xl font-bold mb-6">Order Verification</h1>
-        <div className="grid gap-6 md:grid-cols-2">
-          <Card>
-            <CardHeader>
-              <CardTitle>Order Details</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <dl className="grid grid-cols-2 gap-2">
-                <dt className="font-semibold">Order ID:</dt>
-                <dd>{orderData?.order_id}</dd>
-                <dt className="font-semibold">Amount:</dt>
-                <dd>
-                  {orderData?.currency} {orderData?.amount?.toFixed(2)}
-                </dd>
-                <dt className="font-semibold">Status:</dt>
-                <dd>
-                  <Badge
-                    variant={
-                      orderData?.bank_status == "Success"
-                        ? "default"
-                        : "destructive"
-                    }
-                  >
-                    {orderData?.bank_status}
-                  </Badge>
-                </dd>
-                <dt className="font-semibold">Date:</dt>
-                <dd>{new Date(orderData?.date_time)?.toLocaleString()}</dd>
-              </dl>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Payment Information</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <dl className="grid grid-cols-2 gap-2">
-                <dt className="font-semibold">Method:</dt>
-                <dd>{orderData?.method}</dd>
-                <dt className="font-semibold">Transaction ID:</dt>
-                <dd>{orderData?.bank_trx_id}</dd>
-                <dt className="font-semibold">Invoice No:</dt>
-                <dd>{orderData?.invoice_no}</dd>
-                <dt className="font-semibold">SP Code:</dt>
-                <dd>{orderData?.sp_code}</dd>
-                <dt className="font-semibold">SP Message:</dt>
-                <dd>{orderData?.sp_message}</dd>
-              </dl>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Customer Information</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <dl className="grid grid-cols-2 gap-2">
-                <dt className="font-semibold">Name:</dt>
-                <dd>{orderData?.name}</dd>
-                <dt className="font-semibold">Email:</dt>
-                <dd>{orderData?.email}</dd>
-                <dt className="font-semibold">Phone:</dt>
-                <dd>{orderData?.phone_no}</dd>
-                <dt className="font-semibold">Address:</dt>
-                <dd>{orderData?.address}</dd>
-                <dt className="font-semibold">City:</dt>
-                <dd>{orderData?.city}</dd>
-              </dl>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader>
-              <CardTitle>Verification Status</CardTitle>
-            </CardHeader>
-            <CardContent>
-              <div className="flex items-center gap-2">
-                {orderData?.sp_message == "Success" ? (
-                  <>
-                    <CheckCircle className="text-green-500" />
-                    <span>Verified</span>
-                  </>
-                ) : (
-                  <>
-                    <AlertCircle className="text-yellow-500" />
-                    <span>Not Verified</span>
-                  </>
-                )}
-              </div>
-            </CardContent>
-            <CardFooter>
-              <Link to="/user/order">
-                <Button className="w-full">View Orders</Button>
-              </Link>
-            </CardFooter>
-          </Card>
+  return (
+    <main className="shop-page">
+      <div className="shop-page__container">
+        <div className="shop-empty" style={{ maxWidth: 640 }}>
+          {icon}
+          <p className="shop-page__eyebrow">Order {order.number}</p>
+          <h1>{title}</h1>
+          {text && <p>{text}</p>}
+          <dl className="shop-summary__rows" style={{ width: "100%", marginTop: 12, textAlign: "left" }}>
+            {order.items.map((item) => (
+              <div key={item.id}><dt>{item.name}{item.variantName ? ` · ${item.variantName}` : ""} × {item.quantity}</dt><dd>{formatMoney(item.lineTotal, order.currency)}</dd></div>
+            ))}
+            <div className="shop-summary__total"><dt>Total</dt><dd>{formatMoney(order.total, order.currency)}</dd></div>
+          </dl>
+          <div className="shop-empty__actions">
+            {order.canPay && !checking && (
+              <button type="button" className="shop-button" onClick={pay} disabled={paying}>
+                {paying ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <CreditCard aria-hidden="true" />}Pay now
+              </button>
+            )}
+            {order.canCancel && !checking && (
+              <button type="button" className="shop-button shop-button--secondary" onClick={cancel} disabled={cancelling}>Cancel order</button>
+            )}
+            <Link className="shop-button shop-button--secondary" to="/user/order">View my orders <ArrowRight aria-hidden="true" /></Link>
+          </div>
         </div>
       </div>
-    </div>
+    </main>
+  );
+}
+
+function Shell({ icon, title, text, retry }: { icon: React.ReactNode; title: string; text: string; retry?: () => void }) {
+  return (
+    <main className="shop-page" aria-busy={!retry}>
+      <div className="shop-page__container">
+        <div className="shop-empty" role="status">
+          {icon}
+          <h1>{title}</h1>
+          <p>{text}</p>
+          <div className="shop-empty__actions">
+            {retry && <button type="button" className="shop-button" onClick={retry}>Try again</button>}
+            <Link className="shop-button shop-button--secondary" to="/user/order">My orders</Link>
+          </div>
+        </div>
+      </div>
+    </main>
   );
 }

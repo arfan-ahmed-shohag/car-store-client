@@ -3,15 +3,17 @@ import { Link } from "react-router";
 import * as Dialog from "@radix-ui/react-dialog";
 import { Check, ChevronLeft, ChevronRight, Heart, MoreHorizontal, Search, ShoppingBag, X } from "lucide-react";
 import { toast } from "sonner";
-import type { ArrivalCar } from "../data/newArrivals";
+import type { ProductCard } from "../../../types/api";
+import { displayVariants } from "../../../utils/productDisplay";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
-import { addToCart, toggleWishlist, type ShoppingItem } from "../../../redux/fetchers/shopping/shoppingSlice";
+import { addToCart, toShoppingItem, toggleWishlist } from "../../../redux/fetchers/shopping/shoppingSlice";
+import { formatPrice as formatMoney, selectCurrency } from "../../../redux/fetchers/currency/currencySlice";
 
-const priceFormatter = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
-const formatPrice = (price: number) => priceFormatter.format(price);
-
-export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel = "New arrival" }: { car: ArrivalCar; badgeLabel?: string; previewLabel?: string }) {
+export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel = "New arrival" }: { car: ProductCard; badgeLabel?: string; previewLabel?: string }) {
   const dispatch = useAppDispatch();
+  const currency = useAppSelector(selectCurrency);
+  const formatPrice = (price: ProductCard["price"]) => formatMoney(price, currency);
+  const variants = displayVariants(car);
   const saved = useAppSelector((state) => state.shopping.wishlist.some((item) => item.productId === car.id));
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const [variantIndex, setVariantIndex] = useState(0);
@@ -19,19 +21,13 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
   const [previewOpen, setPreviewOpen] = useState(false);
   const [previewImage, setPreviewImage] = useState(0);
   const [dialogMode, setDialogMode] = useState<"preview" | "options">("preview");
-  const variant = car.variants[variantIndex] ?? car.variants[0];
+  const variant = variants[variantIndex] ?? variants[0];
   const imageIndex = hovered && variant.images.length > 1 ? 1 : 0;
-  const hasColors = car.variants.length > 1;
-  const detailsHref = `/view-details/${car.detailsId ?? car.id}`;
-
-  const shoppingItem: ShoppingItem = {
-    productId: car.id,
-    name: car.name,
-    variantId: variant.id,
-    variantName: variant.name,
-    price: car.price,
-    image: variant.images[0],
-  };
+  const hasColors = variants.length > 1;
+  const canBuy = variant.inStock && Boolean(variant.id);
+  const detailsHref = `/view-details/${car.slug}`;
+  const shoppingItem = toShoppingItem(car, variant);
+  const hasDiscount = Boolean(car.previousPrice && car.previousPrice[currency] > car.price[currency]);
 
   const openDialog = (mode: "preview" | "options", image: number, trigger: HTMLButtonElement) => {
     triggerRef.current = trigger;
@@ -41,6 +37,10 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
   };
 
   const handleAddToCart = () => {
+    if (!canBuy) {
+      toast.error("This colour is sold out", { description: car.name });
+      return;
+    }
     dispatch(addToCart(shoppingItem));
     setPreviewOpen(false);
     toast.success("Added to cart", { description: `${car.name}${hasColors ? ` · ${variant.name}` : ""}` });
@@ -70,7 +70,7 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
           data-has-colors={hasColors}
         >
           <div className="arrival-card__image-stack">
-            {car.variants.flatMap((colorVariant) => colorVariant.images.map((image, index) => {
+            {variants.flatMap((colorVariant) => colorVariant.images.map((image, index) => {
               const active = colorVariant.id === variant.id && index === imageIndex;
               return (
                 <img
@@ -127,7 +127,7 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
 
           {hasColors && (
             <div className="arrival-card__colors" role="group" aria-label={`${car.name} colors`}>
-              {car.variants.map((colorVariant, index) => (
+              {variants.map((colorVariant, index) => (
                 <button
                   key={colorVariant.id}
                   type="button"
@@ -150,7 +150,7 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
           </h3>
           <p className="arrival-card__price">
             <span><span className="sr-only">Price: </span>{formatPrice(car.price)}</span>
-            {car.previousPrice && car.previousPrice > car.price && (
+            {hasDiscount && car.previousPrice && (
               <del><span className="sr-only">Previous price: </span>{formatPrice(car.previousPrice)}</del>
             )}
           </p>
@@ -169,7 +169,7 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
           <Dialog.Close className="arrival-preview__close" aria-label="Close car preview"><X aria-hidden="true" /></Dialog.Close>
           <div className="arrival-preview__layout">
             <div className="arrival-preview__gallery">
-              {car.variants.flatMap((colorVariant) => colorVariant.images.map((image, index) => {
+              {variants.flatMap((colorVariant) => colorVariant.images.map((image, index) => {
                 const active = colorVariant.id === variant.id && index === previewImage;
                 return <img key={`${colorVariant.id}-${index}`} src={image} alt={active ? `${car.name}${hasColors ? ` in ${variant.name}` : ""} preview` : ""} aria-hidden={!active} data-active={active} />;
               }))}
@@ -187,19 +187,19 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
               <Dialog.Description className="arrival-preview__description">
                 {dialogMode === "options" ? "Choose your preferred color, then add this car to your cart." : car.description}
               </Dialog.Description>
-              <p className="arrival-card__price arrival-preview__price"><span>{formatPrice(car.price)}</span>{car.previousPrice && <del>{formatPrice(car.previousPrice)}</del>}</p>
+              <p className="arrival-card__price arrival-preview__price"><span>{formatPrice(car.price)}</span>{hasDiscount && car.previousPrice && <del>{formatPrice(car.previousPrice)}</del>}</p>
               {dialogMode === "preview" && (
                 <dl className="arrival-preview__specs">
-                  <div><dt>Body style</dt><dd>{car.bodyType}</dd></div>
-                  <div><dt>Fuel</dt><dd>{car.fuelType}</dd></div>
-                  <div><dt>Transmission</dt><dd>{car.transmission}</dd></div>
+                  <div><dt>Body style</dt><dd>{car.bodyType ?? "—"}</dd></div>
+                  <div><dt>Fuel</dt><dd>{car.fuelType ?? "—"}</dd></div>
+                  <div><dt>Transmission</dt><dd>{car.transmission ?? "—"}</dd></div>
                 </dl>
               )}
               {dialogMode === "preview" && hasColors && (
                 <div className="arrival-preview__color-options">
                   <p>Color: <strong>{variant.name}</strong></p>
                   <div role="group" aria-label="Preview car colors">
-                    {car.variants.map((colorVariant, index) => (
+                    {variants.map((colorVariant, index) => (
                       <button key={colorVariant.id} type="button" className="arrival-card__swatch" aria-label={`Preview ${colorVariant.name}`} aria-pressed={index === variantIndex} title={colorVariant.name} onClick={() => selectColor(index)}><span style={{ backgroundColor: colorVariant.color }} /></button>
                     ))}
                   </div>
@@ -210,7 +210,7 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
                   <fieldset className="arrival-cart-options">
                     <legend>Choose a color</legend>
                     <div className="arrival-cart-options__colors">
-                      {car.variants.map((colorVariant, index) => (
+                      {variants.map((colorVariant, index) => (
                         <label key={colorVariant.id} className="arrival-cart-options__choice" data-selected={index === variantIndex}>
                           <input type="radio" className="sr-only" name={`cart-color-${car.id}`} value={colorVariant.id} checked={index === variantIndex} onChange={() => selectColor(index)} />
                           <span className="arrival-cart-options__swatch" style={{ backgroundColor: colorVariant.color }} aria-hidden="true" />
@@ -221,12 +221,12 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
                     </div>
                   </fieldset>
                   <p className="arrival-cart-options__selection">Selected color: <strong>{variant.name}</strong></p>
-                  <button type="button" className="arrival-preview__add-cart" onClick={handleAddToCart}>
-                    <ShoppingBag aria-hidden="true" /> Add to cart
+                  <button type="button" className="arrival-preview__add-cart" onClick={handleAddToCart} disabled={!canBuy}>
+                    <ShoppingBag aria-hidden="true" /> {canBuy ? "Add to cart" : "Sold out"}
                   </button>
                 </>
               ) : (
-                <Link to="/contact" className="arrival-preview__enquire" onClick={() => setPreviewOpen(false)}>Enquire about this car</Link>
+                <Link to={detailsHref} className="arrival-preview__enquire" onClick={() => setPreviewOpen(false)}>View full details</Link>
               )}
             </div>
           </div>

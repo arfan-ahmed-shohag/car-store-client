@@ -1,17 +1,26 @@
-import { catalogOptions, catalogRanges, type CatalogFilters } from "../data/catalog";
+import { catalogRanges, type CatalogFilters, type MultiFilter } from "../data/catalog";
 import CatalogFilterGroup from "./CatalogFilterGroup";
 import CatalogRangeFilter from "./CatalogRangeFilter";
-
-type MultiFilter = "brand" | "model" | "bodyType" | "fuelType" | "category" | "warranty";
+import type { CatalogOptions, Currency } from "../../../types/api";
 
 interface Props {
   id: string;
   filters: CatalogFilters;
+  options: CatalogOptions | undefined;
+  currency: Currency;
   onChange: (filters: CatalogFilters) => void;
   onApply?: () => void;
 }
 
-export default function CatalogFilterFields({ id, filters, onChange, onApply }: Props) {
+interface Choice {
+  value: string;
+  label: string;
+  color?: string | null;
+}
+
+export default function CatalogFilterFields({ id, filters, options, currency, onChange, onApply }: Props) {
+  const range = catalogRanges[currency];
+
   function update<Key extends keyof CatalogFilters>(field: Key, value: CatalogFilters[Key]) {
     onChange({ ...filters, [field]: value });
   }
@@ -21,12 +30,29 @@ export default function CatalogFilterFields({ id, filters, onChange, onApply }: 
     update(field, selected.includes(value) ? selected.filter((item) => item !== value) : [...selected, value]);
   };
 
-  const options = (field: MultiFilter, choices: string[]) => (
+  const fromOptions = (list: CatalogOptions[keyof Omit<CatalogOptions, "models">] | undefined): Choice[] =>
+    (list ?? []).map((option) => ({ value: option.slug, label: option.name, color: option.color }));
+
+  const checkboxes = (field: MultiFilter, choices: Choice[]) => (
+    choices.length === 0 ? <p className="catalog-filter__empty">No options yet</p> : (
+      <div className="catalog-filter__options">
+        {choices.map((choice) => (
+          <label className="catalog-filter__option" key={choice.value}>
+            <input type="checkbox" name={field} value={choice.value} checked={filters[field].includes(choice.value)} onChange={() => toggle(field, choice.value)} />
+            {choice.color && <span className="catalog-filter__swatch" style={{ backgroundColor: choice.color }} aria-hidden="true" />}
+            <span>{choice.label}</span>
+          </label>
+        ))}
+      </div>
+    )
+  );
+
+  const radios = (field: "condition" | "availability", choices: Choice[]) => (
     <div className="catalog-filter__options">
       {choices.map((choice) => (
-        <label className="catalog-filter__option" key={choice}>
-          <input type="checkbox" name={field} value={choice} checked={filters[field].includes(choice)} onChange={() => toggle(field, choice)} />
-          <span>{choice}</span>
+        <label className="catalog-filter__option" key={choice.label}>
+          <input type="radio" name={`${id}-${field}`} value={choice.value} checked={filters[field] === choice.value} onChange={() => update(field, choice.value as CatalogFilters[typeof field])} />
+          <span>{choice.label}</span>
         </label>
       ))}
     </div>
@@ -34,44 +60,46 @@ export default function CatalogFilterFields({ id, filters, onChange, onApply }: 
 
   return (
     <form id={id} className="catalog-filter-form" noValidate onSubmit={(event) => { event.preventDefault(); onApply?.(); }}>
-      <CatalogFilterGroup title="Price range" defaultOpen>
+      <CatalogFilterGroup title={`Price range (${currency})`} defaultOpen>
         <CatalogRangeFilter
+          key={currency}
           id={`${id}-price`}
           label="price"
-          {...catalogRanges.price}
+          min={range.min}
+          max={range.max}
+          step={range.step}
           names={["minPrice", "maxPrice"]}
           values={[filters.minPrice, filters.maxPrice]}
-          prefix="$"
+          prefix={range.prefix}
           onChange={([minPrice, maxPrice]) => onChange({ ...filters, minPrice, maxPrice })}
         />
       </CatalogFilterGroup>
       <CatalogFilterGroup title="Availability" defaultOpen>
-        <div className="catalog-filter__options">
-          {[{ value: "", label: "All cars" }, { value: "In stock", label: "In stock" }, { value: "Out of stock", label: "Out of stock" }].map((choice) => <label className="catalog-filter__option" key={choice.label}><input type="radio" name="availability" value={choice.value} checked={filters.availability === choice.value} onChange={() => update("availability", choice.value)} /><span>{choice.label}</span></label>)}
-        </div>
+        {radios("availability", [{ value: "", label: "All cars" }, { value: "in-stock", label: "In stock" }, { value: "out-of-stock", label: "Out of stock" }])}
       </CatalogFilterGroup>
       <CatalogFilterGroup title="Brand" defaultOpen>
-        {options("brand", catalogOptions.brands)}
+        {checkboxes("brand", fromOptions(options?.brands))}
       </CatalogFilterGroup>
       <CatalogFilterGroup title="Models" defaultOpen>
-        {options("model", catalogOptions.models)}
+        {checkboxes("model", (options?.models ?? []).map((model) => ({ value: model, label: model })))}
       </CatalogFilterGroup>
       <CatalogFilterGroup title="Body type" defaultOpen>
-        {options("bodyType", catalogOptions.bodyTypes)}
+        {checkboxes("bodyType", fromOptions(options?.bodyTypes))}
+      </CatalogFilterGroup>
+      <CatalogFilterGroup title="Color">
+        {checkboxes("color", fromOptions(options?.colors))}
       </CatalogFilterGroup>
       <CatalogFilterGroup title="Fuel type">
-        {options("fuelType", catalogOptions.fuelTypes)}
+        {checkboxes("fuelType", fromOptions(options?.fuelTypes))}
       </CatalogFilterGroup>
       <CatalogFilterGroup title="Category">
-        {options("category", catalogOptions.categories)}
+        {checkboxes("category", fromOptions(options?.categories))}
       </CatalogFilterGroup>
       <CatalogFilterGroup title="Warranty">
-        {options("warranty", catalogOptions.warranties)}
+        {checkboxes("warranty", fromOptions(options?.warranties))}
       </CatalogFilterGroup>
       <CatalogFilterGroup title="Condition">
-        <div className="catalog-filter__options">
-          {[{ value: "", label: "Any condition" }, { value: "New", label: "New" }, { value: "Used", label: "Used" }].map((choice) => <label className="catalog-filter__option" key={choice.label}><input type="radio" name="condition" value={choice.value} checked={filters.condition === choice.value} onChange={() => update("condition", choice.value)} /><span>{choice.label}</span></label>)}
-        </div>
+        {radios("condition", [{ value: "", label: "Any condition" }, ...fromOptions(options?.conditions)])}
       </CatalogFilterGroup>
     </form>
   );

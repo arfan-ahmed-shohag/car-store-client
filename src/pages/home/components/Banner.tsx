@@ -1,8 +1,12 @@
 import { useRef, useState, type KeyboardEvent, type TouchEvent } from "react";
 import { Link } from "react-router";
+import type { HeroSlide } from "../../../types/api";
 import "./Banner.css";
 
-const slides = [
+export type BannerSlide = Pick<HeroSlide, "id" | "title" | "subtitle" | "description" | "detail" | "imageAlt" | "buttonLabel" | "href"> & { image: string };
+
+// Shown until the admin-managed slides load, or if none are active.
+const fallbackSlides: BannerSlide[] = [
   {
     id: "find-your-next-car",
     image: "/images/hero/service-and-repair.jpg",
@@ -11,6 +15,8 @@ const slides = [
     title: "Find Your Next Car",
     description: "Explore cars that match your lifestyle and budget.",
     detail: "Compare your options and choose your next drive.",
+    buttonLabel: "Explore cars",
+    href: "/products",
   },
   {
     id: "drive-your-dream",
@@ -20,15 +26,19 @@ const slides = [
     title: "Drive Your Dream",
     description: "From daily commutes to weekend getaways.",
     detail: "Find the style, comfort, and performance you want.",
+    buttonLabel: "Explore cars",
+    href: "/products",
   },
 ];
 
-export function Banner() {
-  const [activeIndex, setActiveIndex] = useState(0);
+export function Banner({ slides: providedSlides }: { slides?: BannerSlide[] }) {
+  const slides = providedSlides?.length ? providedSlides : fallbackSlides;
+  const [index, setActiveIndex] = useState(0);
+  const activeIndex = Math.min(index, slides.length - 1);
   const touchStart = useRef<{ x: number; y: number } | null>(null);
 
   const changeSlide = (direction: number) => {
-    setActiveIndex((index) => (index + direction + slides.length) % slides.length);
+    setActiveIndex((current) => (Math.min(current, slides.length - 1) + direction + slides.length) % slides.length);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLElement>) => {
@@ -96,13 +106,13 @@ export function Banner() {
                 <p className="hero-slide__subtitle hero-slide__reveal">{slide.subtitle}</p>
                 <h1 className="hero-slide__title hero-slide__reveal">{slide.title}</h1>
                 <p className="hero-slide__description hero-slide__reveal">
-                  {slide.description}<br />{slide.detail}
+                  {slide.description}{slide.detail && <><br />{slide.detail}</>}
                 </p>
                 <div className="hero-slide__action hero-slide__reveal">
-                  <Link to="/products" className="hero-slide__button" tabIndex={isActive ? 0 : -1}>
+                  <Link to={slide.href} className="hero-slide__button" tabIndex={isActive ? 0 : -1}>
                     <span className="hero-slide__button-label">
-                      <span>Explore cars</span>
-                      <span aria-hidden="true">Explore cars</span>
+                      <span>{slide.buttonLabel}</span>
+                      <span aria-hidden="true">{slide.buttonLabel}</span>
                     </span>
                   </Link>
                 </div>

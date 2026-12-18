@@ -190,3 +190,12 @@
   .catalog-page *,
   .catalog-drawer * { transition: none !important; }
 }
+
+/* API states */
+.catalog-filter__empty { margin: 0; color: var(--catalog-muted); font-size: 13px; }
+.catalog-filter__swatch { width: 14px; height: 14px; flex-shrink: 0; border: 1px solid var(--catalog-border); border-radius: 999px; }
+.catalog-pagination__gap { display: inline-flex; min-width: 24px; align-items: center; justify-content: center; color: var(--catalog-muted); }
+.catalog-empty { display: flex; flex-direction: column; align-items: center; gap: 12px; border: 1px dashed var(--catalog-border); border-radius: 8px; padding: 56px 24px; background: var(--catalog-surface); color: var(--catalog-muted); text-align: center; }
+.catalog-empty h3 { margin: 0; color: var(--catalog-text); font-size: 18px; font-weight: 600; }
+.catalog-empty p { margin: 0; font-size: 14px; }
+.catalog-grid[aria-busy="true"] { opacity: 0.7; transition: opacity 150ms ease; }
