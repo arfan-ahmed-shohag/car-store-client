@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router";
-import { AlertTriangle, ArrowRight, LoaderCircle, Lock, ShoppingBag } from "lucide-react";
+import { AlertTriangle, ArrowRight, LoaderCircle, Lock, MapPin, Plus, ShoppingBag } from "lucide-react";
 import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { removeFromCart, type CartItem } from "../../redux/fetchers/shopping/shoppingSlice";
@@ -8,6 +8,10 @@ import { formatMoney, selectCurrency } from "../../redux/fetchers/currency/curre
 import { usePlaceOrderMutation, type CreateOrderInput } from "../../redux/fetchers/orders/orderApi";
 import { apiErrorMessage } from "../../redux/api/baseApi";
 import { CAR_IMAGE_FALLBACK } from "../../utils/productDisplay";
+import { useGetMyAddressesQuery } from "../../redux/fetchers/account/addressApi";
+import AddressFields from "../../components/address/AddressFields";
+import { emptyAddressForm, formatAddress, LABEL_NAMES, toLocationInput } from "../../components/address/addressFormat";
+import { Sk } from "../../components/skeleton/Sk";
 import CurrencyToggle from "./CurrencyToggle";
 import "./Checkout.css";
 
@@ -18,12 +22,9 @@ export interface CheckoutState {
 
 /** Stripe's per-payment limit is 99,999,999 in the smallest unit (৳999,999.99 / $999,999.99). */
 const STRIPE_MAX_AMOUNT = 999_999.99;
-
-const COUNTRIES = [
-  ["BD", "Bangladesh"], ["US", "United States"], ["GB", "United Kingdom"], ["CA", "Canada"],
-  ["AU", "Australia"], ["IN", "India"], ["AE", "United Arab Emirates"], ["SA", "Saudi Arabia"],
-  ["MY", "Malaysia"], ["SG", "Singapore"], ["DE", "Germany"], ["JP", "Japan"],
-] as const;
+/** The address book's size limit (the API enforces it too). */
+const MAX_ADDRESSES = 10;
+const NEW_ADDRESS = "new";
 
 const newKey = () => (crypto.randomUUID?.() ?? `${Date.now()}-${Math.random().toString(36).slice(2)}`).replace(/[^A-Za-z0-9_-]/g, "");
 
@@ -41,6 +42,12 @@ export default function Checkout() {
   // One key per distinct order attempt: retrying the same order reuses it (so the server
   // returns the order it already created), while a changed cart or address gets a new one.
   const attempt = useRef<{ payload: string; key: string } | null>(null);
+  const { data: addresses = [], isLoading: addressesLoading } = useGetMyAddressesQuery();
+  // Until the customer picks, the default address (or the newest one) is used; with none, a new address.
+  const [picked, setPicked] = useState<string | null>(null);
+  const selected = picked ?? addresses.find((address) => address.isDefault)?.id ?? addresses[0]?.id ?? NEW_ADDRESS;
+  const [newAddress, setNewAddress] = useState(() => emptyAddressForm(user?.fullName ?? "", user?.phoneNumber ?? ""));
+  const [saveAddress, setSaveAddress] = useState(true);
 
   useEffect(() => {
     const previousTitle = document.title;
@@ -76,14 +83,16 @@ export default function Checkout() {
     const body: CreateOrderInput = {
       items: items.map((item) => ({ variantId: item.variantId, quantity: item.quantity })),
       currency,
-      shipping: {
-        name: text("name"),
-        phone: text("phone").replace(/[\s-]/g, ""),
-        address: text("address"),
-        city: text("city"),
-        postalCode: text("postalCode") || undefined,
-        country: text("country") || undefined,
-      },
+      shipping: selected !== NEW_ADDRESS
+        ? { addressId: selected }
+        : {
+            ...toLocationInput(newAddress),
+            name: newAddress.recipientName.trim(),
+            phone: newAddress.phone.replace(/[\s-]/g, ""),
+            line1: newAddress.line1.trim(),
+            line2: newAddress.line2.trim() || undefined,
+            saveAddress: saveAddress && addresses.length < MAX_ADDRESSES,
+          },
       notes: text("notes") || undefined,
     };
     const payload = JSON.stringify(body);
@@ -116,21 +125,36 @@ export default function Checkout() {
           <section className="shop-panel" aria-labelledby="shipping-title">
             <div className="shop-panel__heading"><h2 id="shipping-title">Delivery details</h2></div>
             <div className="shop-panel__body shop-form">
-              <div className="shop-form__grid">
-                <label className="shop-field"><span>Full name *</span><input name="name" autoComplete="name" required minLength={2} maxLength={120} defaultValue={user?.fullName ?? ""} /></label>
-                <label className="shop-field"><span>Phone number *</span><input name="phone" type="tel" autoComplete="tel" required maxLength={20} placeholder="01XXXXXXXXX or +8801XXXXXXXXX" defaultValue={user?.phoneNumber ?? ""} /></label>
-              </div>
-              <label className="shop-field"><span>Address *</span><input name="address" autoComplete="street-address" required minLength={5} maxLength={300} placeholder="House, road, area" /></label>
-              <div className="shop-form__grid">
-                <label className="shop-field"><span>City *</span><input name="city" autoComplete="address-level2" required minLength={2} maxLength={80} defaultValue={user?.district ?? ""} /></label>
-                <label className="shop-field"><span>Postal code</span><input name="postalCode" autoComplete="postal-code" maxLength={20} defaultValue={user?.postalCode ?? ""} /></label>
-              </div>
-              <label className="shop-field">
-                <span>Country</span>
-                <select name="country" defaultValue="BD" autoComplete="country">
-                  {COUNTRIES.map(([code, name]) => <option key={code} value={code}>{name}</option>)}
-                </select>
-              </label>
+              {addressesLoading ? (
+                <div className="shop-addresses" aria-hidden="true"><Sk className="sk-fill" style={{ height: 76 }} /><Sk className="sk-fill" style={{ height: 76 }} /></div>
+              ) : addresses.length > 0 && (
+                <div className="shop-addresses" role="radiogroup" aria-label="Delivery address">
+                  {addresses.map((address) => (
+                    <label key={address.id} className={`shop-address${selected === address.id ? " is-selected" : ""}`}>
+                      <input type="radio" name="addressChoice" checked={selected === address.id} onChange={() => setPicked(address.id)} />
+                      <MapPin aria-hidden="true" />
+                      <span>
+                        <strong>{address.recipientName} <em>{LABEL_NAMES[address.label]}{address.isDefault ? " · Default" : ""}</em></strong>
+                        <small>{formatAddress(address)}</small>
+                        <small>{address.phone}</small>
+                      </span>
+                    </label>
+                  ))}
+                  <label className={`shop-address${selected === NEW_ADDRESS ? " is-selected" : ""}`}>
+                    <input type="radio" name="addressChoice" checked={selected === NEW_ADDRESS} onChange={() => setPicked(NEW_ADDRESS)} />
+                    <Plus aria-hidden="true" />
+                    <span><strong>Deliver to a new address</strong></span>
+                  </label>
+                </div>
+              )}
+              {!addressesLoading && selected === NEW_ADDRESS && (
+                <>
+                  <AddressFields value={newAddress} onChange={setNewAddress} fieldClass="shop-field" rowClass="shop-form__grid" disabled={isLoading} />
+                  {addresses.length < MAX_ADDRESSES && (
+                    <label className="shop-check"><input type="checkbox" checked={saveAddress} onChange={(event) => setSaveAddress(event.target.checked)} /><span>Save this address to my account</span></label>
+                  )}
+                </>
+              )}
               <label className="shop-field"><span>Notes for our team</span><textarea name="notes" maxLength={500} placeholder="Preferred delivery time, questions about the car…" /></label>
             </div>
           </section>

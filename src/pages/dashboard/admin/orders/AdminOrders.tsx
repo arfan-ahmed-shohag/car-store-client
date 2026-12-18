@@ -11,6 +11,7 @@ import { formatDate, orderStatusLabel, paymentStatusLabel } from "../../componen
 import { useDebouncedValue } from "../../components/useDebouncedValue";
 import { useAdminCancelOrderMutation, useGetAdminOrderSummaryQuery, useGetAdminOrdersQuery, useUpdateAdminOrderStatusMutation } from "../../../../redux/fetchers/admin/adminApi";
 import { apiErrorMessage } from "../../../../redux/api/baseApi";
+import { useGetCountriesQuery, useGetRegionsQuery } from "../../../../redux/fetchers/account/locationApi";
 import { formatMoney } from "../../../../redux/fetchers/currency/currencySlice";
 import type { Order, OrderStatus, PaymentStatus } from "../../../../types/api";
 
@@ -27,6 +28,8 @@ export default function AdminOrders() {
   const [search, setSearch] = useState(params.get("search") ?? "");
   const [status, setStatus] = useState<OrderStatus | "">("");
   const [payment, setPayment] = useState<PaymentStatus | "">("");
+  const [country, setCountry] = useState("");
+  const [region, setRegion] = useState("");
   const [page, setPage] = useState(1);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [confirmCancel, setConfirmCancel] = useState<Order | null>(null);
@@ -34,7 +37,10 @@ export default function AdminOrders() {
   const { data: summary, isError: summaryFailed } = useGetAdminOrderSummaryQuery();
   const { data, isLoading, isFetching, isError, refetch } = useGetAdminOrdersQuery({
     page, limit: PAGE_SIZE, search: debouncedSearch || undefined, status: status || undefined, paymentStatus: payment || undefined,
+    country: country || undefined, region: region || undefined,
   });
+  const { data: countries = [] } = useGetCountriesQuery();
+  const { data: regions = [] } = useGetRegionsQuery(country, { skip: !country });
   const [updateStatus, { isLoading: updating }] = useUpdateAdminOrderStatusMutation();
   const [cancelOrder, { isLoading: cancelling }] = useAdminCancelOrderMutation();
   const orders = data?.items ?? [];
@@ -104,6 +110,20 @@ export default function AdminOrders() {
         </div>
         <div className="admin-table-toolbar">
           <SearchField value={search} onChange={resetPage(setSearch)} placeholder="Search order number, customer or email…" />
+          <label className="admin-select"><span className="sr-only">Delivery country</span>
+            <AdminSelect value={country} onChange={(event) => { setCountry(event.target.value); setRegion(""); setPage(1); }}>
+              <option value="">All countries</option>
+              {countries.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+            </AdminSelect>
+          </label>
+          {country && (
+            <label className="admin-select"><span className="sr-only">Delivery region</span>
+              <AdminSelect value={region} onChange={(event) => resetPage(setRegion)(event.target.value)}>
+                <option value="">{country === "BD" ? "All divisions" : "All regions"}</option>
+                {regions.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+              </AdminSelect>
+            </label>
+          )}
           <label className="admin-select"><span className="sr-only">Payment status</span>
             <AdminSelect value={payment} onChange={(event) => resetPage(setPayment)(event.target.value as PaymentStatus | "")}>
               <option value="">All payments</option>

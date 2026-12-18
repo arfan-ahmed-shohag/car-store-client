@@ -50,15 +50,69 @@ export interface AuthUser {
   status: "active" | "blocked";
   gender: string | null;
   dateOfBirth: string | null;
-  location: string | null;
   about: string | null;
-  district: string | null;
-  upazila: string | null;
-  postOffice: string | null;
-  postalCode: string | null;
+  preferredCurrency: Currency | null;
+  marketingOptIn: boolean;
+  defaultAddress: Address | null;
   avatarUrl: string | null;
   lastLoginAt: string | null;
   createdAt: string;
+}
+
+/** One entry of an address dropdown (codes come from GET /locations/*). */
+export interface LocationOption {
+  code: string;
+  name: string;
+}
+
+export interface LocationCountry extends LocationOption {
+  callingCode: string;
+  /** What each level is called there; `area` is null when the country has no third level. */
+  levels: { region: string; city: string; area: string | null };
+  /** Post offices (with postal codes) exist below the area. */
+  postOffices: boolean;
+}
+
+/** The location part of an address as sent to the API. */
+export interface LocationInput {
+  countryCode: string;
+  regionCode?: string;
+  cityCode?: string;
+  /** Only when the city is not listed (outside Bangladesh). */
+  cityName?: string;
+  areaCode?: string;
+  postalCode?: string;
+}
+
+export type AddressLabel = "home" | "work" | "other";
+
+export interface AddressInput extends LocationInput {
+  label?: AddressLabel;
+  recipientName: string;
+  phone: string;
+  line1: string;
+  line2?: string;
+  isDefault?: boolean;
+}
+
+export interface Address {
+  id: string;
+  label: AddressLabel;
+  recipientName: string;
+  phone: string;
+  countryCode: string;
+  regionCode: string | null;
+  regionName: string | null;
+  cityCode: string | null;
+  cityName: string;
+  areaCode: string | null;
+  areaName: string | null;
+  postalCode: string | null;
+  line1: string;
+  line2: string | null;
+  isDefault: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 
 export interface AuthPayload {
@@ -205,7 +259,7 @@ export interface Order {
   amountRefunded: number;
   itemCount: number;
   items: OrderItem[];
-  shipping: { name: string; phone: string; address: string; city: string; postalCode: string | null; country: string };
+  shipping: { name: string; phone: string; address: string; city: string; region: string | null; area: string | null; postalCode: string | null; country: string };
   notes: string | null;
   checkoutUrl: string | null;
   canPay: boolean;
@@ -227,6 +281,13 @@ export interface Review {
   updatedAt: string;
   author: { id: string; name: string };
   product: { id: string; slug: string; name: string; image: string | null };
+}
+
+/** A place with how many customers have it as their default address. */
+export interface CustomerLocation {
+  code: string;
+  name: string;
+  customers: number;
 }
 
 export interface AdminCustomer extends AuthUser {
