@@ -1,4 +1,5 @@
 import NewArrivalCard from "./NewArrivalCard";
+import { ArrivalCardSkeleton } from "../../../components/skeleton/CarCardSkeletons";
 import type { ProductCard } from "../../../types/api";
 import "./CarCollection.css";
 
@@ -23,7 +24,7 @@ export default function CarCollectionSection({ id, title, description, cars, bad
         </div>
         <div className="car-collection__grid">
           {loading
-            ? Array.from({ length: 4 }, (_, index) => <div key={index} className="car-collection__skeleton" aria-hidden="true" />)
+            ? Array.from({ length: 4 }, (_, index) => <ArrivalCardSkeleton key={index} />)
             : cars.map((car) => <NewArrivalCard key={car.id} car={car} badgeLabel={badgeLabel} previewLabel={previewLabel} />)}
         </div>
       </div>
