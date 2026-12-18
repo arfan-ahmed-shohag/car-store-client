@@ -1,12 +1,14 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router";
 import * as Dialog from "@radix-ui/react-dialog";
-import { Check, ChevronLeft, ChevronRight, Heart, MoreHorizontal, Search, ShoppingBag, X } from "lucide-react";
+import { ArrowLeftRight, Check, ChevronLeft, ChevronRight, Heart, MoreHorizontal, Search, ShoppingBag, X } from "lucide-react";
 import { toast } from "sonner";
 import type { ProductCard } from "../../../types/api";
 import { displayVariants } from "../../../utils/productDisplay";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
-import { addToCart, toShoppingItem, toggleWishlist } from "../../../redux/fetchers/shopping/shoppingSlice";
+import { addToCart, toShoppingItem } from "../../../redux/fetchers/shopping/shoppingSlice";
+import { useCompare } from "../../../redux/fetchers/shopping/useCompare";
+import { useWishlist } from "../../../redux/fetchers/wishlist/useWishlist";
 import { formatPrice as formatMoney, selectCurrency } from "../../../redux/fetchers/currency/currencySlice";
 
 export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel = "New arrival" }: { car: ProductCard; badgeLabel?: string; previewLabel?: string }) {
@@ -14,7 +16,10 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
   const currency = useAppSelector(selectCurrency);
   const formatPrice = (price: ProductCard["price"]) => formatMoney(price, currency);
   const variants = displayVariants(car);
-  const saved = useAppSelector((state) => state.shopping.wishlist.some((item) => item.productId === car.id));
+  const { savedIds, toggle: toggleSaved } = useWishlist();
+  const saved = savedIds.has(car.id);
+  const compare = useCompare();
+  const comparing = compare.has(car.id);
   const triggerRef = useRef<HTMLButtonElement | null>(null);
   const [variantIndex, setVariantIndex] = useState(0);
   const [hovered, setHovered] = useState(false);
@@ -46,10 +51,9 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
     toast.success("Added to cart", { description: `${car.name}${hasColors ? ` · ${variant.name}` : ""}` });
   };
 
-  const handleWishlist = () => {
-    dispatch(toggleWishlist(shoppingItem));
-    toast.success(saved ? "Removed from wishlist" : "Added to wishlist", { description: car.name });
-  };
+  const handleWishlist = () => { void toggleSaved(car, shoppingItem); };
+
+  const handleCompare = () => compare.toggle({ productId: car.id, slug: car.slug, name: car.name, image: car.image });
 
   const selectColor = (index: number) => {
     setVariantIndex(index);
@@ -122,6 +126,17 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
               onClick={handleWishlist}
             >
               <Heart fill={saved ? "currentColor" : "none"} aria-hidden="true" />
+            </button>
+            <button
+              type="button"
+              className="arrival-card__action"
+              data-comparing={comparing}
+              aria-label={`${comparing ? "Remove" : "Add"} ${car.name} ${comparing ? "from" : "to"} compare`}
+              aria-pressed={comparing}
+              title={comparing ? "Remove from compare" : "Compare"}
+              onClick={handleCompare}
+            >
+              <ArrowLeftRight aria-hidden="true" />
             </button>
           </div>
 
