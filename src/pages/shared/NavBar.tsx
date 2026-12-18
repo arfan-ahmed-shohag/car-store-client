@@ -1,8 +1,7 @@
 import { Link, NavLink } from "react-router";
 import { useEffect, useRef, useState } from "react";
-import { Heart, LogIn, LogOut, Menu, ShoppingBag, X } from "lucide-react";
+import { Heart, Loader2, LogIn, LogOut, Menu, ShoppingBag, X } from "lucide-react";
 import { useSelector } from "react-redux";
-import { toast } from "sonner";
 import { cn } from "../../lib/utils";
 import { Button } from "../../components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../../components/ui/collapsible";
@@ -30,7 +29,7 @@ const NavBar = () => {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const userToken = useSelector(currentToken);
   const userInfo = useSelector(user);
-  const logout = useLogout();
+  const { logout, loggingOut } = useLogout();
   const cartCount = useSelector((state: RootState) => state.shopping.cart.reduce((sum, item) => sum + item.quantity, 0));
   const wishlistCount = useWishlist().items.length;
 
@@ -63,7 +62,6 @@ const NavBar = () => {
   const handleLogout = async () => {
     setIsVisible(false);
     await logout();
-    toast.success("Logout Successfully!");
   };
 
   const linkClassName = ({ isActive }: { isActive: boolean }) => cn(
@@ -108,7 +106,9 @@ const NavBar = () => {
             </button>
             <ThemeToggle className="site-header__icon" />
             {userToken ? (
-              <Button type="button" className="site-header__auth" onClick={handleLogout}><LogOut aria-hidden="true" /><span>Log out</span></Button>
+              <Button type="button" className="site-header__auth" onClick={handleLogout} disabled={loggingOut} aria-busy={loggingOut} aria-label={loggingOut ? "Logging out" : undefined}>
+                {loggingOut ? <Loader2 className="site-header__spin" aria-hidden="true" /> : <LogOut aria-hidden="true" />}<span>{loggingOut ? "Logging out…" : "Log out"}</span>
+              </Button>
             ) : (
               <Button asChild className="site-header__auth">
                 <Link to="/login" onClick={() => setIsVisible(false)}><LogIn aria-hidden="true" /><span>Login</span></Link>
