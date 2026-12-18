@@ -218,3 +218,14 @@
     transition: none;
   }
 }
+
+.shop-by-brand__link {
+  display: contents;
+  color: inherit;
+  text-decoration: none;
+}
+
+.shop-by-brand__link:focus-visible .shop-by-brand__image {
+  outline: 2px solid hsl(var(--ring));
+  outline-offset: 2px;
+}

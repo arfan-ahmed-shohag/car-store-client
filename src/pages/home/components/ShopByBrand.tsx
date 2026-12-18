@@ -1,23 +1,27 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import { useEffect, useRef, useState, type CSSProperties, type KeyboardEvent, type TouchEvent } from "react";
+import { Link } from "react-router";
 import "./ShopByBrand.css";
 
 export interface ShopBrand {
   id: string;
+  /** Catalog slug used for the /products?brand= filter. */
+  slug: string;
   name: string;
   logo: string;
   logoScale?: number;
 }
 
+// Shown until the admin-managed brands load.
 const staticBrands: ShopBrand[] = [
-  { id: "toyota", name: "Toyota", logo: "/images/brands/toyota.png", logoScale: 0.73 },
-  { id: "tesla", name: "Tesla", logo: "/images/brands/tesla.png", logoScale: 1.16 },
-  { id: "audi", name: "Audi", logo: "/images/brands/audi.png", logoScale: 0.72 },
-  { id: "bmw", name: "BMW", logo: "/images/brands/bmw.png", logoScale: 1.15 },
-  { id: "honda", name: "Honda", logo: "/images/brands/honda.png", logoScale: 0.75 },
-  { id: "ford", name: "Ford", logo: "/images/brands/ford.png", logoScale: 0.73 },
-  { id: "hyundai", name: "Hyundai", logo: "/images/brands/hyundai.png", logoScale: 0.74 },
-  { id: "mercedes-benz", name: "Mercedes-Benz", logo: "/images/brands/mercedes-benz.png", logoScale: 0.82 },
+  { id: "toyota", slug: "toyota", name: "Toyota", logo: "/images/brands/toyota.png", logoScale: 0.73 },
+  { id: "tesla", slug: "tesla", name: "Tesla", logo: "/images/brands/tesla.png", logoScale: 1.16 },
+  { id: "audi", slug: "audi", name: "Audi", logo: "/images/brands/audi.png", logoScale: 0.72 },
+  { id: "bmw", slug: "bmw", name: "BMW", logo: "/images/brands/bmw.png", logoScale: 1.15 },
+  { id: "honda", slug: "honda", name: "Honda", logo: "/images/brands/honda.png", logoScale: 0.75 },
+  { id: "ford", slug: "ford", name: "Ford", logo: "/images/brands/ford.png", logoScale: 0.73 },
+  { id: "hyundai", slug: "hyundai", name: "Hyundai", logo: "/images/brands/hyundai.png", logoScale: 0.74 },
+  { id: "mercedes-benz", slug: "mercedes-benz", name: "Mercedes-Benz", logo: "/images/brands/mercedes-benz.png", logoScale: 0.82 },
 ];
 
 export default function ShopByBrand({ brands = staticBrands }: { brands?: ShopBrand[] }) {
@@ -102,10 +106,17 @@ export default function ShopByBrand({ brands = staticBrands }: { brands?: ShopBr
                   style={{ "--brand-logo-scale": brand.logoScale ?? 1 } as CSSProperties}
                   aria-hidden={index < firstVisible || index >= firstVisible + perView}
                 >
-                  <div className="shop-by-brand__image">
-                    <img src={brand.logo} alt={`${brand.name} logo`} width={385} height={256} loading="lazy" draggable={false} />
-                  </div>
-                  <h3 className="shop-by-brand__name">{brand.name}</h3>
+                  <Link
+                    className="shop-by-brand__link"
+                    to={`/products?brand=${encodeURIComponent(brand.slug)}`}
+                    tabIndex={index < firstVisible || index >= firstVisible + perView ? -1 : undefined}
+                    draggable={false}
+                  >
+                    <div className="shop-by-brand__image">
+                      <img src={brand.logo} alt={`${brand.name} logo`} width={385} height={256} loading="lazy" draggable={false} />
+                    </div>
+                    <h3 className="shop-by-brand__name">{brand.name}</h3>
+                  </Link>
                 </li>
               ))}
             </ul>
