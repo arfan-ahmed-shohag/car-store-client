@@ -63,6 +63,9 @@ export const unwrap = <T,>(response: ApiEnvelope<T>) => response.data;
 export const unwrapPage = <T,>(response: ApiEnvelope<T[]>) => ({ items: response.data, meta: response.meta! });
 
 export function apiErrorMessage(error: unknown, fallback = "Something went wrong. Please try again."): string {
-  const data = (error as { data?: { message?: string } } | undefined)?.data;
-  return data?.message ?? fallback;
+  const { status, data } = (error as { status?: unknown; data?: { message?: unknown } } | undefined) ?? {};
+  if (typeof data?.message === "string" && data.message) return data.message;
+  // The request never got an answer: the API is down or the connection dropped.
+  if (status === "FETCH_ERROR" || status === "TIMEOUT_ERROR") return "We couldn't reach the server. Please check your connection and try again.";
+  return fallback;
 }
