@@ -1,10 +1,11 @@
 import { useState } from "react";
+import { SummaryNoteSkeleton, SummaryValueSkeleton, TableSkeleton } from "../../components/DashboardSkeletons";
 import { Link } from "react-router";
 import { useSelector } from "react-redux";
 import { ArrowUpRight, Ban, CalendarClock, Mail, MapPin, Phone, ShieldCheck, ShieldPlus, Trash2, UserCheck } from "lucide-react";
 import { toast } from "sonner";
 import { AdminSelect } from "../../components/AdminControls";
-import { Avatar, Badge, EmptyState, LoadingState, Modal, PageHeading, SearchField } from "../../components/DashboardUi";
+import { Avatar, Badge, EmptyState, Modal, PageHeading, SearchField } from "../../components/DashboardUi";
 import DashboardPagination from "../../components/DashboardPagination";
 import { formatDate } from "../../components/dashboardFormat";
 import { useDebouncedValue } from "../../components/useDebouncedValue";
@@ -30,7 +31,7 @@ export default function AdminCustomers() {
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [deleting, setDeleting] = useState<AdminCustomer | null>(null);
   const debouncedSearch = useDebouncedValue(search.trim());
-  const { data: summary } = useGetAdminUserSummaryQuery();
+  const { data: summary, isError: summaryFailed } = useGetAdminUserSummaryQuery();
   const { data, isLoading, isFetching, isError, refetch } = useGetAdminUsersQuery({
     page, limit: PAGE_SIZE, search: debouncedSearch || undefined, role: role || undefined, status: status || undefined, sort,
   });
@@ -74,7 +75,7 @@ export default function AdminCustomers() {
         <Link className="admin-button admin-button--secondary" to="/admin/create-admin"><ShieldPlus aria-hidden="true" />Add admin</Link>
       </PageHeading>
       <div className="admin-summary-cards admin-summary-cards--three">
-        {cards.map((item) => <article key={item.title}><p>{item.title}</p><strong>{item.count ?? "—"}</strong><span>{item.note}</span></article>)}
+        {cards.map((item) => <article key={item.title}><p>{item.title}</p><strong>{summary || summaryFailed ? item.count ?? "—" : <SummaryValueSkeleton />}</strong><span>{summary || summaryFailed ? item.note : <SummaryNoteSkeleton />}</span></article>)}
       </div>
       <section className="admin-panel" aria-label="Customer list" aria-busy={isFetching}>
         <div className="admin-tabs" aria-label="Filter by role">
@@ -97,7 +98,7 @@ export default function AdminCustomers() {
             </label>
           </div>
         </div>
-        {isLoading ? <LoadingState /> : isError ? (
+        {isLoading ? <TableSkeleton lead="avatar" label="Loading customers…" columns={["Name", "Location", "Orders", "Total spent", "Status", "Joined", { label: "View", srOnly: true }]} /> : isError ? (
           <EmptyState title="We couldn't load accounts" description="Please try again."><button type="button" className="admin-button admin-button--secondary" onClick={() => refetch()}>Try again</button></EmptyState>
         ) : people.length ? (
           <div className="admin-table-scroll">
