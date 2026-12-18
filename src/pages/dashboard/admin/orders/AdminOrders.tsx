@@ -1,0 +1,154 @@
+import { useState } from "react";
+import { Link, useSearchParams } from "react-router";
+import { ArrowRight, ArrowUpRight, PackageCheck, Truck, Undo2, XCircle } from "lucide-react";
+import { toast } from "sonner";
+import { AdminSelect } from "../../components/AdminControls";
+import { EmptyState, LoadingState, Modal, OrderStatusBadge, PageHeading, PaymentStatusBadge, SearchField } from "../../components/DashboardUi";
+import DashboardPagination from "../../components/DashboardPagination";
+import { OrderDetails, OrderItemsCell } from "../../components/OrderParts";
+import { formatDate, orderStatusLabel, paymentStatusLabel } from "../../components/dashboardFormat";
+import { useDebouncedValue } from "../../components/useDebouncedValue";
+import { useAdminCancelOrderMutation, useGetAdminOrderSummaryQuery, useGetAdminOrdersQuery, useUpdateAdminOrderStatusMutation } from "../../../../redux/fetchers/admin/adminApi";
+import { apiErrorMessage } from "../../../../redux/api/baseApi";
+import { formatMoney } from "../../../../redux/fetchers/currency/currencySlice";
+import type { Order, OrderStatus, PaymentStatus } from "../../../../types/api";
+
+const PAGE_SIZE = 10;
+const STATUSES: (OrderStatus | "")[] = ["", "PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
+const PAYMENTS: PaymentStatus[] = ["PAID", "UNPAID", "FAILED", "EXPIRED", "REFUNDED", "PARTIALLY_REFUNDED"];
+/** Matches the API: only paid orders move through fulfilment. */
+const NEXT_STATUS: Partial<Record<OrderStatus, ("SHIPPED" | "DELIVERED")[]>> = { PROCESSING: ["SHIPPED", "DELIVERED"], SHIPPED: ["DELIVERED"] };
+
+const canCancel = (order: Order) => order.status !== "CANCELLED" && (order.paymentStatus === "PAID" || order.status === "PENDING");
+
+export default function AdminOrders() {
+  const [params] = useSearchParams();
+  const [search, setSearch] = useState(params.get("search") ?? "");
+  const [status, setStatus] = useState<OrderStatus | "">("");
+  const [payment, setPayment] = useState<PaymentStatus | "">("");
+  const [page, setPage] = useState(1);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [confirmCancel, setConfirmCancel] = useState<Order | null>(null);
+  const debouncedSearch = useDebouncedValue(search.trim());
+  const { data: summary } = useGetAdminOrderSummaryQuery();
+  const { data, isLoading, isFetching, isError, refetch } = useGetAdminOrdersQuery({
+    page, limit: PAGE_SIZE, search: debouncedSearch || undefined, status: status || undefined, paymentStatus: payment || undefined,
+  });
+  const [updateStatus, { isLoading: updating }] = useUpdateAdminOrderStatusMutation();
+  const [cancelOrder, { isLoading: cancelling }] = useAdminCancelOrderMutation();
+  const orders = data?.items ?? [];
+  // Read the open order from the list so it refreshes after a status change.
+  const selected = orders.find((order) => order.id === selectedId) ?? null;
+
+  const moveTo = async (order: Order, next: "SHIPPED" | "DELIVERED") => {
+    try {
+      await updateStatus({ id: order.id, status: next }).unwrap();
+      toast.success(`Order #${order.number} is now ${orderStatusLabel(next).toLowerCase()}.`);
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "We couldn't update this order."));
+    }
+  };
+
+  const cancel = async () => {
+    if (!confirmCancel) return;
+    try {
+      const result = await cancelOrder(confirmCancel.id).unwrap();
+      toast.success(result.paymentStatus === "REFUNDED" || result.paymentStatus === "PARTIALLY_REFUNDED"
+        ? `Order #${result.number} was refunded and cancelled.`
+        : `Order #${result.number} was cancelled.`);
+      setConfirmCancel(null);
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "We couldn't cancel this order."));
+    }
+  };
+
+  const resetPage = <T,>(setter: (value: T) => void) => (value: T) => { setter(value); setPage(1); };
+  const cards = [
+    { title: "Total orders", count: summary?.total, note: `${summary?.payment.PAID ?? 0} paid` },
+    { title: "To fulfil", count: summary?.status.PROCESSING, note: "Paid and waiting to ship" },
+    { title: "On the way", count: summary?.status.SHIPPED, note: "Shipped to the customer" },
+    { title: "Delivered", count: summary?.status.DELIVERED, note: "A new journey started" },
+  ];
+
+  const actionsFor = (order: Order) => (
+    <>
+      {order.paymentStatus === "PAID" && NEXT_STATUS[order.status]?.map((next) => (
+        <button key={next} type="button" className="admin-button admin-button--primary" disabled={updating} onClick={() => moveTo(order, next)}>
+          {next === "SHIPPED" ? <Truck aria-hidden="true" /> : <PackageCheck aria-hidden="true" />}Mark as {orderStatusLabel(next).toLowerCase()}
+        </button>
+      ))}
+      {canCancel(order) && (
+        <button type="button" className="admin-button admin-button--secondary" onClick={() => setConfirmCancel(order)}>
+          {order.paymentStatus === "PAID" ? <Undo2 aria-hidden="true" /> : <XCircle aria-hidden="true" />}{order.paymentStatus === "PAID" ? "Refund & cancel" : "Cancel order"}
+        </button>
+      )}
+    </>
+  );
+
+  return (
+    <div className="admin-workspace">
+      <PageHeading eyebrow="From checkout to handover" title="Orders" description="Track every order from payment to delivery.">
+        <Link className="admin-button admin-button--secondary" to="/admin/get-all-products">Browse inventory <ArrowRight aria-hidden="true" /></Link>
+      </PageHeading>
+      <div className="admin-summary-cards">
+        {cards.map((item) => <article key={item.title}><p>{item.title}</p><strong>{item.count ?? "—"}</strong><span>{item.note}</span></article>)}
+      </div>
+      <section className="admin-panel" aria-label="Orders list" aria-busy={isFetching}>
+        <div className="admin-tabs" aria-label="Filter order status">
+          {STATUSES.map((value) => (
+            <button key={value || "all"} type="button" aria-pressed={status === value} onClick={() => resetPage(setStatus)(value)}>
+              {value ? orderStatusLabel(value) : "All orders"}<span>{value ? summary?.status[value] ?? 0 : summary?.total ?? 0}</span>
+            </button>
+          ))}
+        </div>
+        <div className="admin-table-toolbar">
+          <SearchField value={search} onChange={resetPage(setSearch)} placeholder="Search order number, customer or email…" />
+          <label className="admin-select"><span className="sr-only">Payment status</span>
+            <AdminSelect value={payment} onChange={(event) => resetPage(setPayment)(event.target.value as PaymentStatus | "")}>
+              <option value="">All payments</option>
+              {PAYMENTS.map((value) => <option key={value} value={value}>{paymentStatusLabel(value)}</option>)}
+            </AdminSelect>
+          </label>
+        </div>
+        {isLoading ? <LoadingState /> : isError ? (
+          <EmptyState title="We couldn't load orders" description="Please try again."><button type="button" className="admin-button admin-button--secondary" onClick={() => refetch()}>Try again</button></EmptyState>
+        ) : orders.length ? (
+          <div className="admin-table-scroll">
+            <table className="admin-table">
+              <thead><tr><th>Order</th><th>Customer</th><th>Vehicle</th><th>Payment</th><th>Status</th><th className="admin-table__right">Total</th><th><span className="sr-only">Details</span></th></tr></thead>
+              <tbody>
+                {orders.map((order) => (
+                  <tr key={order.id}>
+                    <td><button type="button" className="admin-order-link" onClick={() => setSelectedId(order.id)}>#{order.number}</button><span className="admin-cell-note">{formatDate(order.createdAt)}</span></td>
+                    <td><span>{order.customer?.name ?? order.shipping.name}</span><span className="admin-cell-note">{order.customer?.email}</span></td>
+                    <td><OrderItemsCell order={order} /></td>
+                    <td><PaymentStatusBadge status={order.paymentStatus} /></td>
+                    <td><OrderStatusBadge status={order.status} /></td>
+                    <td className="admin-table__right admin-table__amount">{formatMoney(order.total, order.currency)}</td>
+                    <td><button type="button" className="admin-icon-button" aria-label={`View order ${order.number}`} onClick={() => setSelectedId(order.id)}><ArrowUpRight aria-hidden="true" /></button></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        ) : <EmptyState />}
+        <div className="admin-table-pagination"><DashboardPagination current={page} pageSize={PAGE_SIZE} total={data?.meta.total ?? 0} onChange={setPage} /></div>
+      </section>
+
+      <Modal open={selected !== null} onOpenChange={(open) => { if (!open) setSelectedId(null); }} title={`Order #${selected?.number ?? ""}`} description={selected?.customer ? `${selected.customer.name} · ${selected.customer.email}${selected.customer.phone ? ` · ${selected.customer.phone}` : ""}` : "Order details"}>
+        {selected && <OrderDetails order={selected} actions={actionsFor(selected)} />}
+      </Modal>
+
+      <Modal open={confirmCancel !== null} onOpenChange={(open) => { if (!open) setConfirmCancel(null); }}
+        title={confirmCancel?.paymentStatus === "PAID" ? `Refund order #${confirmCancel?.number ?? ""}?` : `Cancel order #${confirmCancel?.number ?? ""}?`}
+        description={confirmCancel?.paymentStatus === "PAID"
+          ? `The customer gets ${formatMoney((confirmCancel?.total ?? 0) - (confirmCancel?.amountRefunded ?? 0), confirmCancel?.currency ?? "USD")} back through Stripe and the vehicles return to stock. This can't be undone.`
+          : "The payment link stops working and the reserved vehicles return to stock."}>
+        <div className="admin-modal__body"><div className="admin-modal__actions">
+          <button type="button" className="admin-button admin-button--secondary" onClick={() => setConfirmCancel(null)}>Keep order</button>
+          <button type="button" className="admin-button admin-button--primary" onClick={cancel} disabled={cancelling}>{cancelling ? "Working…" : confirmCancel?.paymentStatus === "PAID" ? "Refund & cancel" : "Cancel order"}</button>
+        </div></div>
+      </Modal>
+    </div>
+  );
+}
