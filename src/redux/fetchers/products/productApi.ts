@@ -66,6 +66,12 @@ export const productApi = baseApi.injectEndpoints({
       transformResponse: unwrap<ProductDetail>,
       providesTags: (_result, _error, id) => [{ type: "Cars", id }],
     }),
+    /** Full details for 2 to 4 cars, in the order given. */
+    compareProducts: builder.query<ProductDetail[], string[]>({
+      query: (ids) => `/products/compare?ids=${ids.map(encodeURIComponent).join(",")}`,
+      transformResponse: unwrap<ProductDetail[]>,
+      providesTags: ["Cars"],
+    }),
     getSimilarProducts: builder.query<ProductCard[], string>({
       query: (idOrSlug) => `/products/${encodeURIComponent(idOrSlug)}/similar`,
       transformResponse: unwrap<ProductCard[]>,
@@ -94,6 +100,7 @@ export const {
   useGetHomeContentQuery,
   useGetCatalogOptionsQuery,
   useGetProductsQuery,
+  useCompareProductsQuery,
   useGetProductQuery,
   useGetSimilarProductsQuery,
   useGetProductReviewsQuery,
