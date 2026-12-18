@@ -16,6 +16,6 @@
 .wishlist-card__price { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; margin: 0; color: var(--shop-accent); font-size: 16px; font-weight: 500; }
 .wishlist-card__price del { color: var(--shop-muted); font-size: 13px; font-weight: 400; }
 .wishlist-card__actions { display: grid; gap: 12px; margin-top: 10px; }
-.wishlist-card__actions .shop-button { min-height: 42px; }
+.wishlist-card__actions .shop-button { min-height: 42px; margin: 0; }
 .wishlist-card__links { display: flex; justify-content: space-between; gap: 12px; }
 .shop-link-button[data-active="true"] { color: var(--shop-accent); }

@@ -85,3 +85,4 @@
 .site-header__currency button[aria-pressed="true"] { background: var(--header-active); color: var(--header-accent); }
 /* On small screens the switcher moves to the cart and checkout pages to keep the header usable. */
 @media (max-width: 767px) { .site-header__currency { display: none; } }
+@media (max-width: 639px) { .site-header .site-header__wishlist { display: none; } }
