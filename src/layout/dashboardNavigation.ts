@@ -1,5 +1,5 @@
 import { matchPath } from "react-router";
-import { CarFront, LayoutDashboard, Plus, ShieldPlus, ShoppingBag, Star, UserRound, Users, type LucideIcon } from "lucide-react";
+import { CarFront, LayoutDashboard, Plus, Settings2, ShieldPlus, ShoppingBag, Star, UserRound, Users, type LucideIcon } from "lucide-react";
 import { AdminPath } from "../routers/admin.router";
 import { userRouterPath } from "../routers/user.router";
 
@@ -24,6 +24,7 @@ const icons: Record<string, LucideIcon> = {
   profile: UserRound,
   order: ShoppingBag,
   review: Star,
+  "product-settings": Settings2,
 };
 
 export function getDashboardNavigation(role: string | undefined): DashboardNavigationGroup[] {
@@ -31,7 +32,7 @@ export function getDashboardNavigation(role: string | undefined): DashboardNavig
   const groups = role === "admin"
     ? [
         { title: "Overview", paths: ["dashboard"] },
-        { title: "Management", paths: ["get-all-products", "all-orders", "get-all-user"] },
+        { title: "Management", paths: ["get-all-products", "all-orders", "get-all-user", "product-settings"] },
         { title: "Create", paths: ["create-product", "create-admin"] },
         { title: "Account", paths: ["profile"] },
       ]

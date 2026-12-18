@@ -51,7 +51,7 @@ export const catalogFilterLabels: Record<keyof CatalogFilters, string> = {
 
 export const catalogOptions = {
   brands: ["Toyota", "BMW", "Tesla", "Honda", "Ford", "Audi", "Mazda", "Hyundai"],
-  models: ["Camry Hybrid", "X5", "Model S", "Civic Turbo", "Mustang GT", "A4", "CX-5", "Sonata"],
+  models: [...new Set(demoCatalogCars.map((car) => car.model))],
   bodyTypes: ["Sedan", "SUV", "Hatchback", "Coupe", "Convertible"],
   fuelTypes: ["Petrol", "Diesel", "Hybrid", "Electric", "Plug-in hybrid"],
   categories: ["Family", "Luxury", "Sports", "Electric", "Hybrid"],

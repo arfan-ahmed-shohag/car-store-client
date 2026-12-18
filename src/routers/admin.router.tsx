@@ -1,11 +1,10 @@
 import AdminDashboard from "../pages/dashboard/admin/adminDashboard/AdminDashboard";
-import CreateAdmin from "../pages/dashboard/admin/createAdmin/CreateAdmin";
-import CreateProduct from "../pages/dashboard/admin/createProduct/CreateProduct";
-import GetAllOrder from "../pages/dashboard/admin/getAllOrders/GetAllOrder";
-import GetAllProducts from "../pages/dashboard/admin/getAllProduct/GetAllProducts";
-import GetAllUser from "../pages/dashboard/admin/getAllUser/GetAllUser";
-import UpdateProduct from "../pages/dashboard/admin/updateProducts/UpdateProduct";
-import UserProfile from "../pages/dashboard/user/profile/UseProfile";
+import { AdminCreateAccount, AdminProfile } from "../pages/dashboard/admin/demo/AdminAccount";
+import AdminProducts from "../pages/dashboard/admin/demo/AdminProducts";
+import AdminOrders from "../pages/dashboard/admin/demo/AdminOrders";
+import AdminCustomers from "../pages/dashboard/admin/demo/AdminCustomers";
+import AdminProductEditor from "../pages/dashboard/admin/demo/AdminProductEditor";
+import ProductSettings from "../pages/dashboard/admin/demo/ProductSettings";
 
 export const AdminPath = [
   {
@@ -16,36 +15,41 @@ export const AdminPath = [
   {
     name: "Products",
     path: "get-all-products",
-    element: <GetAllProducts />,
+    element: <AdminProducts />,
   },
   {
     name: "Orders",
     path: "all-orders",
-    element: <GetAllOrder />,
+    element: <AdminOrders />,
   },
   {
     name: "Users",
     path: "get-all-user",
-    element: <GetAllUser />,
+    element: <AdminCustomers />,
   },
   {
     name: "Create Product",
     path: "create-product",
-    element: <CreateProduct />,
+    element: <AdminProductEditor />,
   },
   {
     name: "Create Admin",
     path: "create-admin",
-    element: <CreateAdmin />,
+    element: <AdminCreateAccount />,
   },
   {
     name: "Profile",
     path: "profile",
-    element: <UserProfile />,
+    element: <AdminProfile />,
   },
   {
     name: "Update Product",
     path: "update-product/:id",
-    element: <UpdateProduct />,
+    element: <AdminProductEditor />,
+  },
+  {
+    name: "Product Settings",
+    path: "product-settings",
+    element: <ProductSettings />,
   },
 ];
