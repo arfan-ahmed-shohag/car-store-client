@@ -5,15 +5,18 @@ import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { setCredentials, setUserProfile, user as selectUser } from "../../../redux/fetchers/auth/authSlice";
 import { useChangePasswordMutation, useGetAvatarSignatureMutation, useUpdateMeMutation } from "../../../redux/fetchers/auth/authApi";
 import { apiErrorMessage } from "../../../redux/api/baseApi";
+import { setCurrency } from "../../../redux/fetchers/currency/currencySlice";
 import { uploadToCloudinary } from "../../../utils/cloudinaryUpload";
 import type { AuthUser } from "../../../types/api";
 import { Avatar, PageHeading } from "./DashboardUi";
+import AddressBookPanel from "./AddressBookPanel";
 import { formatDate } from "./dashboardFormat";
 
 const PASSWORD_RULE = /^(?=.*[A-Za-z])(?=.*\d).{8,}$/;
 const PHONE_RULE = /^(\+?\d{7,15}|01[3-9]\d{8})$/;
+const CURRENCIES = ["BDT", "USD"] as const;
 
-type ProfileForm = Record<"firstName" | "lastName" | "phoneNumber" | "gender" | "dateOfBirth" | "location" | "district" | "upazila" | "postOffice" | "postalCode" | "about", string>;
+type ProfileForm = Record<"firstName" | "lastName" | "phoneNumber" | "gender" | "dateOfBirth" | "about" | "preferredCurrency", string> & { marketingOptIn: boolean };
 
 const toForm = (profile: AuthUser | null): ProfileForm => ({
   firstName: profile?.firstName ?? "",
@@ -21,12 +24,9 @@ const toForm = (profile: AuthUser | null): ProfileForm => ({
   phoneNumber: profile?.phoneNumber ?? "",
   gender: profile?.gender ?? "",
   dateOfBirth: profile?.dateOfBirth ? profile.dateOfBirth.slice(0, 10) : "",
-  location: profile?.location ?? "",
-  district: profile?.district ?? "",
-  upazila: profile?.upazila ?? "",
-  postOffice: profile?.postOffice ?? "",
-  postalCode: profile?.postalCode ?? "",
   about: profile?.about ?? "",
+  preferredCurrency: profile?.preferredCurrency ?? "",
+  marketingOptIn: profile?.marketingOptIn ?? false,
 });
 
 /** Profile, photo and password for the signed-in account; used by both dashboards. */
@@ -40,7 +40,7 @@ export default function AccountProfile({ eyebrow = "Your account", description =
   const fileInput = useRef<HTMLInputElement>(null);
   const isAdmin = profile?.role === "admin";
 
-  const update = (key: keyof ProfileForm, value: string) => setForm((current) => ({ ...current, [key]: value }));
+  const update = <K extends keyof ProfileForm>(key: K, value: ProfileForm[K]) => setForm((current) => ({ ...current, [key]: value }));
 
   const saveProfile = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
@@ -53,12 +53,9 @@ export default function AccountProfile({ eyebrow = "Your account", description =
     const body = {
       firstName: form.firstName.trim(),
       lastName: form.lastName.trim(),
-      location: form.location.trim(),
-      district: form.district.trim(),
-      upazila: form.upazila.trim(),
-      postOffice: form.postOffice.trim(),
-      postalCode: form.postalCode.trim(),
       about: form.about.trim(),
+      preferredCurrency: CURRENCIES.find((currency) => currency === form.preferredCurrency) ?? null,
+      marketingOptIn: form.marketingOptIn,
       ...(phone ? { phoneNumber: phone } : {}),
       ...(form.gender ? { gender: form.gender } : {}),
       ...(form.dateOfBirth ? { dateOfBirth: form.dateOfBirth } : {}),
@@ -66,6 +63,7 @@ export default function AccountProfile({ eyebrow = "Your account", description =
     try {
       const updated = await updateMe(body).unwrap();
       dispatch(setUserProfile(updated));
+      if (updated.preferredCurrency) dispatch(setCurrency(updated.preferredCurrency));
       setForm(toForm(updated));
       toast.success("Your profile was updated.");
     } catch (error) {
@@ -122,23 +120,17 @@ export default function AccountProfile({ eyebrow = "Your account", description =
               </div>
               <div className="admin-field-grid">
                 <label className="admin-field"><span>Date of birth</span><input type="date" value={form.dateOfBirth} onChange={(event) => update("dateOfBirth", event.target.value)} max={new Date().toISOString().slice(0, 10)} /></label>
-                <label className="admin-field"><span>Location</span><input value={form.location} onChange={(event) => update("location", event.target.value)} placeholder="City, country" maxLength={120} /></label>
+                <label className="admin-field"><span>Preferred currency</span><select value={form.preferredCurrency} onChange={(event) => update("preferredCurrency", event.target.value)}><option value="">No preference</option><option value="BDT">Bangladeshi taka (৳)</option><option value="USD">US dollar ($)</option></select></label>
               </div>
-              <div className="admin-field-grid">
-                <label className="admin-field"><span>District</span><input value={form.district} onChange={(event) => update("district", event.target.value)} maxLength={80} /></label>
-                <label className="admin-field"><span>Upazila</span><input value={form.upazila} onChange={(event) => update("upazila", event.target.value)} maxLength={80} /></label>
-              </div>
-              <div className="admin-field-grid">
-                <label className="admin-field"><span>Post office</span><input value={form.postOffice} onChange={(event) => update("postOffice", event.target.value)} maxLength={80} /></label>
-                <label className="admin-field"><span>Postal code</span><input value={form.postalCode} onChange={(event) => update("postalCode", event.target.value)} maxLength={20} autoComplete="postal-code" /></label>
-              </div>
-              <label className="admin-field"><span>About you</span><textarea rows={4} value={form.about} onChange={(event) => update("about", event.target.value)} maxLength={500} /></label>
+              <label className="admin-field"><span>About you</span><textarea rows={3} value={form.about} onChange={(event) => update("about", event.target.value)} maxLength={500} /></label>
+              <label className="admin-check"><input type="checkbox" checked={form.marketingOptIn} onChange={(event) => update("marketingOptIn", event.target.checked)} /><span>Email me about new arrivals, deals and offers. You can turn this off at any time.</span></label>
               <div className="admin-account-save">
                 <p className="admin-form-note">Changes are saved to your account.</p>
                 <button className="admin-button admin-button--primary" type="submit" disabled={saving}><Save aria-hidden="true" />{saving ? "Saving…" : "Save changes"}</button>
               </div>
             </div>
           </form>
+          {!isAdmin && <AddressBookPanel name={profile.fullName} phone={profile.phoneNumber ?? ""} />}
           <PasswordPanel />
         </div>
       </div>
