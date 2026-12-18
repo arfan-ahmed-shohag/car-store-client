@@ -64,7 +64,7 @@ const UserDashboard = () => {
               <tbody>
                 {awaitingPayment.map((order) => (
                   <tr key={order.id}>
-                    <td>{order.number}<span className="admin-cell-note">Pay before {order.expiresAt ? new Date(order.expiresAt).toLocaleString() : "—"}</span></td>
+                    <td>{order.number}<span className="admin-cell-note">{order.status === "CANCELLED" ? "Time ran out. You can still pay" : `Pay before ${order.expiresAt ? new Date(order.expiresAt).toLocaleString() : "—"}`}</span></td>
                     <td><OrderItemsCell order={order} /></td>
                     <td className="admin-table__right admin-table__amount">{formatMoney(order.total, order.currency)}</td>
                     <td><div className="admin-table__actions"><button type="button" className="admin-button admin-button--primary" onClick={() => pay(order)} disabled={payingId === order.id}><CreditCard aria-hidden="true" />Pay now</button></div></td>
