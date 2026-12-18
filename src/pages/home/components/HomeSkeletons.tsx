@@ -55,7 +55,7 @@ export function PromotionsSkeleton() {
     <section className="home-section promotional-offers" aria-hidden="true">
       <div className="home-container promotional-offers__container">
         <ul className="promotional-offers__grid">
-          {[0, 1].map((index) => (
+          {[0, 1, 2, 3].map((index) => (
             <li key={index}>
               <div className="promo-offer">
                 <Sk className="sk-fill" style={{ zIndex: -1 }} />
@@ -88,7 +88,17 @@ export function NewsletterSkeleton() {
             <Sk w="64%" h={14} className="sk--dark sk-center" style={{ marginTop: 8 }} />
             <Sk w="min(100%, 620px)" h={48} className="sk--dark sk-center" style={{ marginTop: 40 }} />
           </div>
-          <div style={{ height: 120 }} />
+          <div className="deal-of-day">
+            <div className="deal-of-day__visual"><Sk w="80%" h={260} className="sk--ink sk-center" /></div>
+            <div className="deal-of-day__details">
+              <Sk w={110} h={12} className="sk--ink" style={{ marginBottom: 14 }} />
+              <Sk w="70%" h={36} className="sk--ink" />
+              <Sk w={84} h={14} className="sk--ink" style={{ marginTop: 16 }} />
+              <Sk w={200} h={22} className="sk--ink" style={{ marginTop: 18 }} />
+              <Sk w={264} h={62} className="sk--ink" style={{ marginTop: 30 }} />
+              <Sk w={130} h={40} className="sk--ink" style={{ marginTop: 34 }} />
+            </div>
+          </div>
         </div>
       </div>
     </section>
