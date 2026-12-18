@@ -1,0 +1,42 @@
+/* The drawer sits outside .shop-page, so it defines the same shop colour tokens. */
+.cart-drawer {
+  --shop-background: #faf9f6;
+  --shop-surface: #fff;
+  --shop-text: #211c18;
+  --shop-muted: #756e67;
+  --shop-border: #e9e3dc;
+  --shop-input: #fcfbf9;
+  --shop-accent: #ad4d09;
+  --shop-brand: #f57c1f;
+  border-color: var(--shop-border);
+  background: var(--shop-surface);
+  color: var(--shop-text);
+  font-family: "AutoSphere Jost", sans-serif;
+}
+.dark .cart-drawer {
+  --shop-background: #14110f;
+  --shop-surface: #1d1916;
+  --shop-text: #f4efe9;
+  --shop-muted: #b3aaa1;
+  --shop-border: #352e28;
+  --shop-input: #191512;
+  --shop-accent: #f99a52;
+}
+/* Keep the built-in close button clear of the currency toggle. */
+.cart-drawer > button:first-child { top: 22px; right: 18px; color: var(--shop-text); }
+.cart-drawer__header { display: flex; align-items: center; justify-content: space-between; gap: 12px; border-bottom: 1px solid var(--shop-border); padding: 20px 56px 18px 20px; }
+.cart-drawer__title { margin: 0; color: var(--shop-text); font-size: 20px; font-weight: 500; }
+.cart-drawer__subtitle { margin: 2px 0 0; color: var(--shop-muted); font-size: 13px; }
+.cart-drawer__items { flex: 1; overflow-y: auto; overscroll-behavior: contain; }
+.cart-drawer .shop-line { grid-template-columns: 76px minmax(0, 1fr); gap: 12px; padding: 16px 20px; }
+.cart-drawer .shop-line__image { width: 76px; }
+.cart-drawer .shop-line__price { grid-column: 2; text-align: left; }
+.cart-drawer__footer { display: grid; gap: 10px; border-top: 1px solid var(--shop-border); padding: 18px 20px 22px; background: var(--shop-background); }
+.cart-drawer__footer .shop-button { margin-top: 0; }
+.cart-drawer__total { display: flex; align-items: baseline; justify-content: space-between; font-size: 15px; }
+.cart-drawer__total strong { color: var(--shop-accent); font-size: 20px; font-weight: 500; }
+.cart-drawer__note { margin: 0; color: var(--shop-muted); font-size: 12px; line-height: 1.6; }
+.cart-drawer__empty { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 32px 28px; color: var(--shop-muted); text-align: center; }
+.cart-drawer__empty > svg { width: 40px; height: 40px; color: var(--shop-brand); }
+.cart-drawer__empty p { margin: 0; font-size: 14px; line-height: 1.7; }
+.cart-drawer__empty .shop-button { width: auto; margin-top: 4px; }
