@@ -1,6 +1,7 @@
 import type { ReactNode } from "react";
 import { Link } from "react-router";
 import { formatMoney } from "../../../redux/fetchers/currency/currencySlice";
+import { formatAddress } from "../../../components/address/addressFormat";
 import type { Order } from "../../../types/api";
 import { OrderStatusBadge, PaymentStatusBadge } from "./DashboardUi";
 import { formatDate } from "./dashboardFormat";
@@ -39,7 +40,7 @@ export function OrderDetails({ order, actions }: { order: Order; actions?: React
         {order.canPay && (order.status === "CANCELLED"
           ? <div><dt>Payment</dt><dd>Time ran out. You can still pay now.</dd></div>
           : order.expiresAt && <div><dt>Pay before</dt><dd>{new Date(order.expiresAt).toLocaleString()}</dd></div>)}
-        <div><dt>Deliver to</dt><dd>{order.shipping.name}, {order.shipping.phone}<br />{order.shipping.address}, {order.shipping.city}{order.shipping.postalCode ? ` ${order.shipping.postalCode}` : ""}, {order.shipping.country}</dd></div>
+        <div><dt>Deliver to</dt><dd>{order.shipping.name}, {order.shipping.phone}<br />{formatAddress({ line1: order.shipping.address, line2: null, areaName: order.shipping.area, cityName: order.shipping.city, regionName: order.shipping.region, postalCode: order.shipping.postalCode, countryCode: order.shipping.country })}</dd></div>
         {order.notes && <div><dt>Notes</dt><dd>{order.notes}</dd></div>}
       </dl>
       {actions && <div className="admin-modal__actions">{actions}</div>}

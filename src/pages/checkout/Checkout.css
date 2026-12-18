@@ -82,6 +82,16 @@
 .shop-field textarea { width: 100%; border: 1px solid var(--shop-border); border-radius: 4px; padding: 10px 12px; background: var(--shop-input); color: var(--shop-text); font: inherit; font-size: 14px; }
 .shop-field textarea { min-height: 88px; resize: vertical; }
 .shop-field small { color: var(--shop-muted); font-size: 12px; }
+.shop-addresses { display: grid; gap: 10px; }
+.shop-address { display: grid; grid-template-columns: auto auto minmax(0, 1fr); align-items: start; gap: 10px; padding: 12px 14px; border: 1px solid var(--shop-border); border-radius: 6px; cursor: pointer; }
+.shop-address.is-selected { border-color: var(--shop-text); }
+.shop-address input { margin-top: 3px; accent-color: currentColor; }
+.shop-address svg { width: 18px; height: 18px; color: var(--shop-muted); }
+.shop-address span { display: grid; gap: 3px; min-width: 0; }
+.shop-address strong { font-size: 14px; font-weight: 600; }
+.shop-address em { margin-left: 6px; font-style: normal; font-weight: 400; font-size: 12px; color: var(--shop-muted); }
+.shop-address small { color: var(--shop-muted); font-size: 13px; overflow-wrap: anywhere; }
+.shop-check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
 
 .shop-currency { display: inline-flex; overflow: hidden; border: 1px solid var(--shop-border); border-radius: 999px; }
 .shop-currency button { padding: 4px 12px; color: var(--shop-muted); font-size: 12px; font-weight: 500; }
