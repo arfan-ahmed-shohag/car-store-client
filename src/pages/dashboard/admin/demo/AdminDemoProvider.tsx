@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { AdminDemoContext } from "./adminDemoContext";
 import { initialCatalogOptions, initialCustomers, initialOrders, initialProducts } from "./adminDemoData";
-import "./AdminWorkspace.css";
+import "../../components/DashboardWorkspace.css";
 export default function AdminDemoProvider({ children }: { children: ReactNode }) {
   const [options, setOptions] = useState(initialCatalogOptions);
   const [products, setProducts] = useState(initialProducts);

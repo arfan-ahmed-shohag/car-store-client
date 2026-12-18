@@ -32,8 +32,10 @@ export const authApi = baseApi.injectEndpoints({
       transformResponse: unwrap<AuthUser>,
       providesTags: ["User"],
     }),
-    changePassword: builder.mutation<null, { currentPassword: string; newPassword: string }>({
+    /** Signs out every other session and returns a fresh one for this browser. */
+    changePassword: builder.mutation<AuthPayload, { currentPassword: string; newPassword: string }>({
       query: (body) => ({ url: "/auth/change-password", method: "PATCH", body }),
+      transformResponse: unwrap<AuthPayload>,
     }),
     updateMe: builder.mutation<AuthUser, Partial<Omit<AuthUser, 'id' | 'email' | 'role' | 'status' | 'fullName' | 'createdAt'>>>({
       query: (body) => ({ url: '/users/me', method: 'PATCH', body }),

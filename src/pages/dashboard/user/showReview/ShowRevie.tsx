@@ -1,191 +1,123 @@
-import { useState } from "react";
-import Swal from "sweetalert2";
-import { useDeleteReviewMutation, useGetSingleUserReviewsQuery, useUpdateReviewMutation } from "../../../../redux/fetchers/review/reviewApi";
-import Loader from "../../../shared/Loader";
+import { useState, type FormEvent } from "react";
+import { Link } from "react-router";
+import { Check, Pencil, Trash2 } from "lucide-react";
 import ReactStars from "react-rating-stars-component";
+import { toast } from "sonner";
+import { useDeleteMyReviewMutation, useGetMyReviewsQuery, useUpdateMyReviewMutation } from "../../../../redux/fetchers/account/accountApi";
+import { apiErrorMessage } from "../../../../redux/api/baseApi";
+import type { Review } from "../../../../types/api";
+import DashboardPagination from "../../components/DashboardPagination";
+import { EmptyState, LoadingState, Modal, PageHeading, Stars } from "../../components/DashboardUi";
+import { formatDate } from "../../components/dashboardFormat";
 
-interface Review {
-    _id: string;
-    userId: {
-        _id: string;
-        firstName: string;
-        lastName: string;
-    };
-    ratting: number;
-    comment: string;
-    createdAt: string;
-}
+const PAGE_SIZE = 8;
 
 const ShowReview = () => {
-    const { data: userReview, isLoading: reviewLoading, refetch } = useGetSingleUserReviewsQuery(undefined);
-    const [deleteReview, { isLoading: deleteLoading }] = useDeleteReviewMutation();
-    const [updateReview] = useUpdateReviewMutation();
+  const [page, setPage] = useState(1);
+  const [editing, setEditing] = useState<Review | null>(null);
+  const [deleting, setDeleting] = useState<Review | null>(null);
+  const [rating, setRating] = useState(0);
+  const [comment, setComment] = useState("");
+  const { data, isLoading, isError, refetch } = useGetMyReviewsQuery({ page, limit: PAGE_SIZE });
+  const [updateReview, { isLoading: saving }] = useUpdateMyReviewMutation();
+  const [deleteReview, { isLoading: removing }] = useDeleteMyReviewMutation();
+  const reviews = data?.items ?? [];
 
-    const [selectedReview, setSelectedReview] = useState<Review | null>(null);
-    const [showModal, setShowModal] = useState(false);
-    const [editComment, setEditComment] = useState("");
-    const [editRating, setEditRating] = useState(0);
+  const startEdit = (review: Review) => {
+    setEditing(review);
+    setRating(review.rating);
+    setComment(review.comment);
+  };
 
-    if (reviewLoading) {
-        return <Loader />;
+  const save = async (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault();
+    if (!editing) return;
+    if (comment.trim().length < 5) {
+      toast.error("Please write at least 5 characters.");
+      return;
     }
+    try {
+      await updateReview({ id: editing.id, rating, comment: comment.trim() }).unwrap();
+      toast.success("Your review was updated.");
+      setEditing(null);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "We couldn't update your review. Please try again."));
+    }
+  };
 
-    const reviews = userReview?.data || [];
+  const remove = async () => {
+    if (!deleting) return;
+    try {
+      await deleteReview(deleting.id).unwrap();
+      toast.success("Your review was deleted.");
+      setDeleting(null);
+      if (reviews.length === 1 && page > 1) setPage(page - 1);
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "We couldn't delete your review. Please try again."));
+    }
+  };
 
-    const handleDelete = async (id: string) => {
-        Swal.fire({
-            title: "Are you sure?",
-            text: "You won't be able to revert this!",
-            icon: "warning",
-            showCancelButton: true,
-            confirmButtonColor: "#3085d6",
-            cancelButtonColor: "#d33",
-            confirmButtonText: "Yes, delete it!",
-        }).then(async (result) => {
-            if (result.isConfirmed) {
-                try {
-                    await deleteReview(id).unwrap();
-                    Swal.fire("Deleted!", "Review has been deleted.", "success");
-                    refetch();
-                } catch (error) {
-                    Swal.fire("Error!", "There was a problem deleting the review.", "error");
-                }
-            }
-        });
-    };
+  return (
+    <div className="admin-workspace">
+      <PageHeading eyebrow="Your voice" title="My reviews" description="Reviews you've shared about the cars you've seen or bought." />
 
-    const handleEditClick = (review: Review) => {
-        setSelectedReview(review);
-        setEditComment(review.comment);
-        setEditRating(review.ratting);
-        setShowModal(true);
-    };
-
-    const handleUpdate = async () => {
-        try {
-            await updateReview({
-
-                reviewInfo: {
-                    reviewId: selectedReview?._id,
-                    comment: editComment,
-                    ratting: editRating,
-                },
-            }).unwrap();
-
-            Swal.fire("Updated!", "Review has been updated.", "success");
-            setShowModal(false);
-        } catch (error) {
-            Swal.fire("Error!", "Failed to update review.", "error");
-        }
-    };
-
-    return (
-        <div className="overflow-x-auto">
-            <table className="min-w-full border border-gray-200 rounded-lg shadow-sm">
-                <thead className="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-200">
-                    <tr>
-                        <th className="px-4 py-2 border">#</th>
-                        <th className="px-4 py-2 border">Rating</th>
-                        <th className="px-4 py-2 border">Comment</th>
-                        <th className="px-4 py-2 border">Date</th>
-                        <th className="px-4 py-2 border">Actions</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {reviews.length == 0 ? (
-                        <tr>
-                            <td colSpan={6} className="text-center py-4 text-gray-500">
-                                No reviews found.
-                            </td>
-                        </tr>
-                    ) : (
-                        reviews.map((review: Review, index: number) => (
-                            <tr key={review._id} className="hover:bg-gray-50 dark:text-gray-200 dark:hover:bg-gray-700 text-center">
-                                <td className="px-4 py-2 border">{index + 1}</td>
-                                <td className="px-4 py-2 border">
-                                    <div className="flex items-center justify-center">
-                                        <ReactStars
-                                            count={5}
-                                            value={review?.ratting}
-                                            size={24}
-                                            isHalf={true}
-                                            edit={false}
-                                            activeColor="#ffd700"
-                                        />
-                                    </div>
-                                </td>
-                                <td className="px-4 py-2 border cursor-pointer text-left" title={review?.comment}>
-                                    {review?.comment?.length > 60
-                                        ? `${review?.comment?.substring(0, 80)}...`
-                                        : review?.comment}
-                                </td>
-                                <td className="px-4 py-2 border">
-                                    {new Date(review.createdAt).toLocaleDateString()}
-                                </td>
-                                <td className="px-4 py-2 border space-x-2">
-                                    <button
-                                        onClick={() => handleEditClick(review)}
-                                        className="px-3 py-1 bg-blue-500 text-white rounded hover:bg-blue-600"
-                                    >
-                                        Edit
-                                    </button>
-                                    <button
-                                        onClick={() => handleDelete(review?._id)}
-                                        disabled={deleteLoading}
-                                        className="px-3 py-1 bg-red-500 text-white rounded hover:bg-red-600"
-                                    >
-                                        Delete
-                                    </button>
-                                </td>
-                            </tr>
-                        ))
-                    )}
-                </tbody>
+      <section className="admin-panel" aria-label="Your reviews">
+        {isLoading ? <LoadingState label="Loading your reviews…" /> : isError ? (
+          <EmptyState title="We couldn't load your reviews" description="Please check your connection and try again."><button type="button" className="admin-button admin-button--secondary" onClick={() => refetch()}>Try again</button></EmptyState>
+        ) : reviews.length === 0 ? (
+          <EmptyState title="No reviews yet" description="Share your thoughts on a car's page to help other drivers."><Link className="admin-button admin-button--primary" to="/products">Browse cars</Link></EmptyState>
+        ) : (
+          <div className="admin-table-scroll">
+            <table className="admin-table">
+              <thead><tr><th>Car</th><th>Rating</th><th>Review</th><th>Date</th><th className="admin-table__right">Actions</th></tr></thead>
+              <tbody>
+                {reviews.map((review) => (
+                  <tr key={review.id}>
+                    <td>
+                      <div className="admin-person">
+                        {review.product.image && <img src={review.product.image} alt="" style={{ width: 48, height: 36, borderRadius: 4, objectFit: "cover" }} />}
+                        <div><Link to={`/view-details/${review.product.slug}`}>{review.product.name}</Link>{review.isVerifiedPurchase && <span className="admin-cell-note"><Check aria-hidden="true" style={{ width: 12, height: 12, display: "inline" }} /> Verified buyer</span>}</div>
+                      </div>
+                    </td>
+                    <td><Stars value={review.rating} /></td>
+                    <td style={{ maxWidth: 360 }}>{review.comment}</td>
+                    <td>{formatDate(review.createdAt)}</td>
+                    <td>
+                      <div className="admin-table__actions">
+                        <button type="button" className="admin-icon-button" aria-label={`Edit review for ${review.product.name}`} onClick={() => startEdit(review)}><Pencil aria-hidden="true" /></button>
+                        <button type="button" className="admin-icon-button" aria-label={`Delete review for ${review.product.name}`} onClick={() => setDeleting(review)}><Trash2 aria-hidden="true" /></button>
+                      </div>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
             </table>
+          </div>
+        )}
+        {data && data.meta.total > 0 && <div className="admin-table-pagination"><DashboardPagination current={page} pageSize={PAGE_SIZE} total={data.meta.total} onChange={setPage} /></div>}
+      </section>
 
-            {/* MODAL */}
-            {showModal && (
-                <div className="fixed inset-0 flex items-center justify-center z-50 bg-black/50">
-                    <div className="bg-white p-6 rounded-md shadow-md w-full max-w-md space-y-4">
-                        <h2 className="text-xl font-bold mb-2">Edit Review</h2>
+      <Modal open={editing !== null} onOpenChange={(open) => { if (!open) setEditing(null); }} title="Edit review" description={editing?.product.name ?? ""}>
+        <form className="admin-modal__body admin-form" onSubmit={save}>
+          <div className="admin-field"><span>Rating</span><ReactStars key={`${editing?.id}-${rating}`} count={5} value={rating} onChange={setRating} size={26} activeColor="#f57c1f" /></div>
+          <label className="admin-field"><span>Your review</span><textarea rows={5} required minLength={5} maxLength={2000} value={comment} onChange={(event) => setComment(event.target.value)} /></label>
+          <div className="admin-modal__actions">
+            <button type="button" className="admin-button admin-button--secondary" onClick={() => setEditing(null)}>Cancel</button>
+            <button type="submit" className="admin-button admin-button--primary" disabled={saving}>{saving ? "Saving…" : "Save review"}</button>
+          </div>
+        </form>
+      </Modal>
 
-                        <label className="block text-sm font-medium">Rating</label>
-                        <ReactStars
-                            count={5}
-                            value={editRating}
-                            size={28}
-                            isHalf={true}
-                            activeColor="#ffd700"
-                            onChange={(newValue: number) => setEditRating(newValue)}
-                        />
-
-                        <label className="block text-sm font-medium">Comment</label>
-                        <textarea
-                            value={editComment}
-                            onChange={(e) => setEditComment(e.target.value)}
-                            rows={4}
-                            className="w-full border border-gray-300 p-2 rounded"
-                        ></textarea>
-
-                        <div className="flex justify-end space-x-2 mt-4">
-                            <button
-                                onClick={() => setShowModal(false)}
-                                className="px-4 py-2 bg-gray-300 text-gray-800 rounded hover:bg-gray-400"
-                            >
-                                Cancel
-                            </button>
-                            <button
-                                onClick={handleUpdate}
-                                className="px-4 py-2 bg-green-500 text-white rounded hover:bg-green-600"
-                            >
-                                Save
-                            </button>
-                        </div>
-                    </div>
-                </div>
-            )}
+      <Modal open={deleting !== null} onOpenChange={(open) => { if (!open) setDeleting(null); }} title="Delete this review?" description="This cannot be undone.">
+        <div className="admin-modal__body">
+          <div className="admin-modal__actions">
+            <button type="button" className="admin-button admin-button--secondary" onClick={() => setDeleting(null)}>Keep review</button>
+            <button type="button" className="admin-button admin-button--primary" onClick={remove} disabled={removing}>{removing ? "Deleting…" : "Delete review"}</button>
+          </div>
         </div>
-    );
+      </Modal>
+    </div>
+  );
 };
 
 export default ShowReview;
