@@ -17,6 +17,16 @@ export interface PageMeta {
   totalPage: number;
 }
 
+/** The live USD→BDT market rate from GET /admin/exchange-rate. */
+export interface ExchangeRate {
+  base: "USD";
+  quote: "BDT";
+  /** Taka per US dollar. */
+  rate: number;
+  source: "live" | "fallback";
+  updatedAt: string | null;
+}
+
 export interface Paged<T> {
   items: T[];
   meta: PageMeta;

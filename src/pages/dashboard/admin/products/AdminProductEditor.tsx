@@ -4,12 +4,12 @@ import { ArrowLeft, ImagePlus, Plus, Save, Settings2, Star, Trash2, X } from "lu
 import { toast } from "sonner";
 import { AdminNumberInput, AdminSelect } from "../../components/AdminControls";
 import { EmptyState, LoadingState, PageHeading } from "../../components/DashboardUi";
-import { useCreateProductMutation, useGetAdminProductQuery, useGetUploadSignatureMutation, useUpdateProductMutation } from "../../../../redux/fetchers/admin/adminApi";
+import { useCreateProductMutation, useGetAdminProductQuery, useGetExchangeRateQuery, useGetUploadSignatureMutation, useUpdateProductMutation } from "../../../../redux/fetchers/admin/adminApi";
 import { useGetCatalogOptionsQuery } from "../../../../redux/fetchers/products/productApi";
 import { apiErrorMessage } from "../../../../redux/api/baseApi";
 import { uploadToCloudinary } from "../../../../utils/cloudinaryUpload";
 import type { AdminProduct, CatalogOption, OptionGroupKey } from "../../../../types/api";
-import { draftFromProduct, draftToInput, emptyDraft, MAX_IMAGES_PER_VARIANT, MAX_VARIANTS, newVariant, validateDraft, type ProductDraft, type VariantDraft } from "./productDraft";
+import { convertedPrice, draftFromProduct, draftToInput, emptyDraft, MAX_IMAGES_PER_VARIANT, MAX_VARIANTS, newVariant, validateDraft, type PriceField, type ProductDraft, type VariantDraft } from "./productDraft";
 
 type IdField = "bodyTypeId" | "fuelTypeId" | "transmissionId" | "conditionId" | "warrantyId" | "availabilityId";
 const SPEC_FIELDS: { key: IdField; group: OptionGroupKey; label: string }[] = [
@@ -32,6 +32,14 @@ function ProductForm({ product }: { product?: AdminProduct }) {
   const saving = creating || updating;
 
   const update = <Key extends keyof ProductDraft>(key: Key, value: ProductDraft[Key]) => setDraft((current) => ({ ...current, [key]: value }));
+  const { data: exchangeRate, isError: rateFailed } = useGetExchangeRateQuery();
+  // New products fill the other currency automatically; existing ones keep the prices already set unless the admin opts in.
+  const [autoConvert, setAutoConvert] = useState(!product);
+  const updatePrice = (field: PriceField, value: string) => {
+    if (!autoConvert || !exchangeRate) return update(field, value);
+    const other = convertedPrice(field, value, exchangeRate.rate);
+    setDraft((current) => ({ ...current, [field]: value, [other.field]: other.value }));
+  };
   const updateVariant = (key: string, patch: Partial<VariantDraft>) =>
     setDraft((current) => ({ ...current, variants: current.variants.map((variant) => (variant.key === key ? { ...variant, ...patch } : variant)) }));
   const setDefaultVariant = (key: string) =>
@@ -263,10 +271,14 @@ function ProductForm({ product }: { product?: AdminProduct }) {
           <section className="admin-panel admin-form-panel">
             <div className="admin-panel__heading"><div><h3>Price</h3><p>Both currencies are shown to buyers.</p></div></div>
             <div className="admin-form-panel__body">
-              <label className="admin-field"><span>Price (USD) *</span><AdminNumberInput label="USD price" min={1} step="0.01" value={draft.priceUsd} onChange={(event) => update("priceUsd", event.target.value)} placeholder="0.00" required /></label>
-              <label className="admin-field"><span>Compare-at price (USD)</span><AdminNumberInput label="USD compare-at price" min={1} step="0.01" value={draft.compareAtPriceUsd} onChange={(event) => update("compareAtPriceUsd", event.target.value)} placeholder="Optional, shown struck through" /></label>
-              <label className="admin-field"><span>Price (BDT) *</span><AdminNumberInput label="BDT price" min={1} step="0.01" value={draft.priceBdt} onChange={(event) => update("priceBdt", event.target.value)} placeholder="0.00" required /></label>
-              <label className="admin-field"><span>Compare-at price (BDT)</span><AdminNumberInput label="BDT compare-at price" min={1} step="0.01" value={draft.compareAtPriceBdt} onChange={(event) => update("compareAtPriceBdt", event.target.value)} placeholder="Optional, shown struck through" /></label>
+              <label className="admin-check"><input type="checkbox" checked={autoConvert} disabled={!exchangeRate} onChange={(event) => setAutoConvert(event.target.checked)} /><span>Fill the other currency automatically</span></label>
+              <p className="admin-form-note">{exchangeRate
+                ? <>1 USD = ৳{exchangeRate.rate.toLocaleString(undefined, { maximumFractionDigits: 2 })} · {exchangeRate.source === "live" ? `market rate${exchangeRate.updatedAt ? `, updated ${new Date(exchangeRate.updatedAt).toLocaleDateString()}` : ""}` : "fallback rate (the live rate couldn't be fetched)"}. You can still edit either price by hand.</>
+                : rateFailed ? "The exchange rate couldn't be loaded, so enter both prices by hand." : "Loading the current exchange rate…"}</p>
+              <label className="admin-field"><span>Price (USD) *</span><AdminNumberInput label="USD price" min={1} step="0.01" value={draft.priceUsd} onChange={(event) => updatePrice("priceUsd", event.target.value)} placeholder="0.00" required /></label>
+              <label className="admin-field"><span>Compare-at price (USD)</span><AdminNumberInput label="USD compare-at price" min={1} step="0.01" value={draft.compareAtPriceUsd} onChange={(event) => updatePrice("compareAtPriceUsd", event.target.value)} placeholder="Optional, shown struck through" /></label>
+              <label className="admin-field"><span>Price (BDT) *</span><AdminNumberInput label="BDT price" min={1} step="0.01" value={draft.priceBdt} onChange={(event) => updatePrice("priceBdt", event.target.value)} placeholder="0.00" required /></label>
+              <label className="admin-field"><span>Compare-at price (BDT)</span><AdminNumberInput label="BDT compare-at price" min={1} step="0.01" value={draft.compareAtPriceBdt} onChange={(event) => updatePrice("compareAtPriceBdt", event.target.value)} placeholder="Optional, shown struck through" /></label>
               {Number(draft.priceBdt) > 999_999.99 && <p className="admin-form-note">Card payments are limited to ৳999,999.99 per order, so BDT checkout won't be available for this car. Buyers can still pay in USD.</p>}
               <label className="admin-field"><span>Product SKU</span><input value={draft.sku} onChange={(event) => update("sku", event.target.value)} placeholder="Generated if left blank" maxLength={40} /></label>
               <p className="admin-form-note">{totalStock} vehicles in stock across visible colours.</p>

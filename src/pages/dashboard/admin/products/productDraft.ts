@@ -173,3 +173,24 @@ export function draftToInput(draft: ProductDraft): ProductInput {
     })),
   };
 }
+
+export type PriceField = "priceUsd" | "compareAtPriceUsd" | "priceBdt" | "compareAtPriceBdt";
+
+const COUNTERPART: Record<PriceField, PriceField> = {
+  priceUsd: "priceBdt",
+  compareAtPriceUsd: "compareAtPriceBdt",
+  priceBdt: "priceUsd",
+  compareAtPriceBdt: "compareAtPriceUsd",
+};
+
+/**
+ * The other currency's field and value for a price the admin just typed, at `rate` taka per dollar.
+ * Dollars keep cents; taka are rounded to whole taka. An empty or invalid input clears the other field.
+ */
+export function convertedPrice(field: PriceField, value: string, rate: number): { field: PriceField; value: string } {
+  const target = COUNTERPART[field];
+  const amount = Number(value);
+  if (!value.trim() || !Number.isFinite(amount) || amount <= 0 || !(rate > 0)) return { field: target, value: "" };
+  const toBdt = field === "priceUsd" || field === "compareAtPriceUsd";
+  return { field: target, value: toBdt ? String(Math.round(amount * rate)) : (Math.round((amount / rate) * 100) / 100).toFixed(2) };
+}

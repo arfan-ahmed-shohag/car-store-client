@@ -1,7 +1,7 @@
 import { baseApi, unwrap, unwrapPage } from "../../api/baseApi";
 import { toSearchParams } from "../products/productApi";
 import type {
-  AdminCustomer, AdminProduct, AdminProductRow, AuthUser, CatalogOption, DashboardOverview, OptionGroupKey,
+  AdminCustomer, AdminProduct, AdminProductRow, AuthUser, CatalogOption, DashboardOverview, ExchangeRate, OptionGroupKey,
   Order, OrderStatus, Paged, PaymentStatus, UploadSignature,
 } from "../../../types/api";
 
@@ -61,6 +61,12 @@ export const adminApi = baseApi.injectEndpoints({
       query: (period) => ({ url: "/admin/dashboard", params: { period } }),
       transformResponse: unwrap<DashboardOverview>,
       providesTags: ["Dashboard", "Orders", "Cars"],
+    }),
+    getExchangeRate: builder.query<ExchangeRate, void>({
+      query: () => "/admin/exchange-rate",
+      transformResponse: unwrap<ExchangeRate>,
+      // The server caches the rate for hours, so there is no need to ask again on every visit.
+      keepUnusedDataFor: 3600,
     }),
 
     // Products
@@ -196,6 +202,7 @@ export const {
   useDeleteOptionMutation,
   useGetAdminOrdersQuery,
   useGetAdminOrderSummaryQuery,
+  useGetExchangeRateQuery,
   useUpdateAdminOrderStatusMutation,
   useAdminCancelOrderMutation,
   useGetAdminUsersQuery,
