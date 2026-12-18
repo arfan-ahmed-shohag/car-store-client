@@ -25,12 +25,25 @@ export interface CartItem extends ShoppingItem {
   quantity: number;
 }
 
-interface ShoppingState {
-  cart: CartItem[];
-  wishlist: ShoppingItem[];
+/** A car picked for side-by-side comparison; the full specs are loaded on the compare page. */
+export interface CompareItem {
+  productId: string;
+  slug: string;
+  name: string;
+  image: string | null;
 }
 
-const initialState: ShoppingState = { cart: [], wishlist: [] };
+/** The compare page shows at most this many cars side by side (the API enforces it too). */
+export const MAX_COMPARE = 4;
+
+interface ShoppingState {
+  cart: CartItem[];
+  /** A visitor's wishlist. Signed-in customers keep theirs on the server (see useWishlist). */
+  wishlist: ShoppingItem[];
+  compare: CompareItem[];
+}
+
+const initialState: ShoppingState = { cart: [], wishlist: [], compare: [] };
 
 export function toShoppingItem(product: Pick<ProductCard, "id" | "slug" | "name" | "price" | "image">, variant: ProductVariant | undefined, price?: Money): ShoppingItem {
   return {
@@ -74,8 +87,24 @@ const shoppingSlice = createSlice({
       if (index >= 0) state.wishlist.splice(index, 1);
       else state.wishlist.push(payload);
     },
+    clearWishlist: (state) => {
+      state.wishlist = [];
+    },
+    /** Adds or removes a car. Adding is ignored once the list is full: callers check MAX_COMPARE first. */
+    toggleCompare: (state, { payload }: PayloadAction<CompareItem>) => {
+      state.compare ??= [];
+      const index = state.compare.findIndex((item) => item.productId === payload.productId);
+      if (index >= 0) state.compare.splice(index, 1);
+      else if (state.compare.length < MAX_COMPARE) state.compare.push(payload);
+    },
+    removeFromCompare: (state, { payload }: PayloadAction<string>) => {
+      state.compare = (state.compare ?? []).filter((item) => item.productId !== payload);
+    },
+    clearCompare: (state) => {
+      state.compare = [];
+    },
   },
 });
 
-export const { addToCart, setCartQuantity, removeFromCart, clearCart, toggleWishlist } = shoppingSlice.actions;
+export const { addToCart, setCartQuantity, removeFromCart, clearCart, toggleWishlist, clearWishlist, toggleCompare, removeFromCompare, clearCompare } = shoppingSlice.actions;
 export default shoppingSlice.reducer;

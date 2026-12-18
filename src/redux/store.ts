@@ -29,7 +29,7 @@ const persistedReducer = persistReducer(persistConfig, authReducer);
 
 const persistedShoppingReducer = persistReducer(
   // v2: cart lines carry a slug, colour and USD/BDT prices; older carts used demo ids, so they are cleared.
-  { key: "shopping", storage, whitelist: ["cart", "wishlist"], version: 2, migrate: createMigrate({ 2: () => ({ cart: [], wishlist: [], _persist: { version: 2, rehydrated: false } }) }, { debug: false }) },
+  { key: "shopping", storage, whitelist: ["cart", "wishlist", "compare"], version: 2, migrate: createMigrate({ 2: () => ({ cart: [], wishlist: [], _persist: { version: 2, rehydrated: false } }) }, { debug: false }) },
   shoppingReducer,
 );
 
