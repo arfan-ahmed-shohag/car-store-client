@@ -7,6 +7,8 @@ import { routerGenerator } from "../utils/routerGenerator";
 import { AdminPath } from "./admin.router";
 import { userRouterPath } from "./user.router";
 import Login from "../pages/login/Login";
+import ForgotPassword from "../pages/passwordReset/ForgotPassword";
+import ResetPassword from "../pages/passwordReset/ResetPassword";
 import Registration from "../pages/registratio/Registration";
 import ProtectedRoute from "../layout/ProtectedRoute";
 import Home from "../pages/home/Home";
@@ -91,6 +93,14 @@ export const router = createBrowserRouter([
   {
     path: "/login",
     element: <Login />,
+  },
+  {
+    path: "/forgot-password",
+    element: <ForgotPassword />,
+  },
+  {
+    path: "/reset-password",
+    element: <ResetPassword />,
   },
   {
     path: "/registration",

@@ -10,6 +10,7 @@ import { useAppDispatch } from "../../redux/hooks";
 import { setCredentials } from "../../redux/fetchers/auth/authSlice";
 import { apiErrorMessage } from "../../redux/api/baseApi";
 import "./Login.css";
+import "../passwordReset/PasswordReset.css";
 
 const Login = () => {
   const { register, handleSubmit, setValue } = useForm();
@@ -81,7 +82,10 @@ const Login = () => {
                   </div>
                 </div>
                 <div className="login-form__field">
-                  <label htmlFor="password">Password</label>
+                  <div className="login-form__label-row">
+                    <label htmlFor="password">Password</label>
+                    <Link to="/forgot-password" className="login-form__forgot">Forgot password?</Link>
+                  </div>
                   <div className="login-form__input-wrap">
                     <LockKeyhole aria-hidden="true" />
                     <input type={showPassword ? "text" : "password"} id="password" placeholder="••••••••" className="login-form__input login-form__input--password" {...register("password")} />
