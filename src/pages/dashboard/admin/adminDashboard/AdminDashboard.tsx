@@ -1,9 +1,10 @@
 import { useState } from "react";
+import OverviewSkeleton from "./OverviewSkeleton";
 import { Link } from "react-router";
 import { useSelector } from "react-redux";
 import { ArrowDownRight, ArrowRight, ArrowUpRight, CarFront, Check, CircleDollarSign, Download, Layers3, Package, Plus, Settings2, ShoppingBag, Users } from "lucide-react";
 import { AdminSelect } from "../../components/AdminControls";
-import { Badge, EmptyState, LoadingState, OrderStatusBadge, PageHeading, PaymentStatusBadge } from "../../components/DashboardUi";
+import { Badge, EmptyState, OrderStatusBadge, PageHeading, PaymentStatusBadge } from "../../components/DashboardUi";
 import { formatDate } from "../../components/dashboardFormat";
 import RevenueChart from "./RevenueChart";
 import { useGetAdminDashboardQuery } from "../../../../redux/fetchers/admin/adminApi";
@@ -30,7 +31,7 @@ const AdminDashboard = () => {
   const [exported, setExported] = useState(false);
   const { data, isLoading, isError, refetch } = useGetAdminDashboardQuery(period);
 
-  if (isLoading) return <div className="admin-workspace"><LoadingState label="Loading your store overview…" /></div>;
+  if (isLoading) return <OverviewSkeleton />;
   if (isError || !data) {
     return (
       <div className="admin-workspace">
