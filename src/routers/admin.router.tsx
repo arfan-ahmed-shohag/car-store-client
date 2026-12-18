@@ -4,7 +4,7 @@ import AdminProducts from "../pages/dashboard/admin/demo/AdminProducts";
 import AdminOrders from "../pages/dashboard/admin/demo/AdminOrders";
 import AdminCustomers from "../pages/dashboard/admin/demo/AdminCustomers";
 import AdminProductEditor from "../pages/dashboard/admin/demo/AdminProductEditor";
-import ProductSettings from "../pages/dashboard/admin/demo/ProductSettings";
+import ProductSettings from "../pages/dashboard/admin/settings/ProductSettings";
 
 export const AdminPath = [
   {
