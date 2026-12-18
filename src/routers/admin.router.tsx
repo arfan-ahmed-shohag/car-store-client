@@ -1,55 +1,29 @@
-import AdminDashboard from "../pages/dashboard/admin/adminDashboard/AdminDashboard";
-import { AdminCreateAccount, AdminProfile } from "../pages/dashboard/admin/account/AdminAccount";
-import AdminProducts from "../pages/dashboard/admin/products/AdminProducts";
-import AdminOrders from "../pages/dashboard/admin/orders/AdminOrders";
-import AdminCustomers from "../pages/dashboard/admin/customers/AdminCustomers";
-import AdminProductEditor from "../pages/dashboard/admin/products/AdminProductEditor";
-import ProductSettings from "../pages/dashboard/admin/settings/ProductSettings";
+import { lazy, Suspense, type ComponentType, type LazyExoticComponent } from "react";
+
+// Admin screens load on demand, so storefront visitors never download them.
+const AdminDashboard = lazy(() => import("../pages/dashboard/admin/adminDashboard/AdminDashboard"));
+const AdminProducts = lazy(() => import("../pages/dashboard/admin/products/AdminProducts"));
+const AdminProductEditor = lazy(() => import("../pages/dashboard/admin/products/AdminProductEditor"));
+const AdminOrders = lazy(() => import("../pages/dashboard/admin/orders/AdminOrders"));
+const AdminCustomers = lazy(() => import("../pages/dashboard/admin/customers/AdminCustomers"));
+const ProductSettings = lazy(() => import("../pages/dashboard/admin/settings/ProductSettings"));
+const AdminProfile = lazy(() => import("../pages/dashboard/admin/account/AdminAccount").then((module) => ({ default: module.AdminProfile })));
+const AdminCreateAccount = lazy(() => import("../pages/dashboard/admin/account/AdminAccount").then((module) => ({ default: module.AdminCreateAccount })));
+
+const page = (Component: LazyExoticComponent<ComponentType>) => (
+  <Suspense fallback={<p role="status" style={{ padding: 24, color: "var(--dashboard-muted, #777)" }}>Loading…</p>}>
+    <Component />
+  </Suspense>
+);
 
 export const AdminPath = [
-  {
-    name: "Dashboard",
-    path: "dashboard",
-    element: <AdminDashboard />,
-  },
-  {
-    name: "Products",
-    path: "get-all-products",
-    element: <AdminProducts />,
-  },
-  {
-    name: "Orders",
-    path: "all-orders",
-    element: <AdminOrders />,
-  },
-  {
-    name: "Users",
-    path: "get-all-user",
-    element: <AdminCustomers />,
-  },
-  {
-    name: "Create Product",
-    path: "create-product",
-    element: <AdminProductEditor />,
-  },
-  {
-    name: "Create Admin",
-    path: "create-admin",
-    element: <AdminCreateAccount />,
-  },
-  {
-    name: "Profile",
-    path: "profile",
-    element: <AdminProfile />,
-  },
-  {
-    name: "Update Product",
-    path: "update-product/:id",
-    element: <AdminProductEditor />,
-  },
-  {
-    name: "Product Settings",
-    path: "product-settings",
-    element: <ProductSettings />,
-  },
+  { name: "Dashboard", path: "dashboard", element: page(AdminDashboard) },
+  { name: "Products", path: "get-all-products", element: page(AdminProducts) },
+  { name: "Orders", path: "all-orders", element: page(AdminOrders) },
+  { name: "Users", path: "get-all-user", element: page(AdminCustomers) },
+  { name: "Create Product", path: "create-product", element: page(AdminProductEditor) },
+  { name: "Create Admin", path: "create-admin", element: page(AdminCreateAccount) },
+  { name: "Profile", path: "profile", element: page(AdminProfile) },
+  { name: "Update Product", path: "update-product/:id", element: page(AdminProductEditor) },
+  { name: "Product Settings", path: "product-settings", element: page(ProductSettings) },
 ];
