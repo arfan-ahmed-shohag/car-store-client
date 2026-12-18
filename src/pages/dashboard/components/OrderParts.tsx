@@ -36,7 +36,9 @@ export function OrderDetails({ order, actions }: { order: Order; actions?: React
         <div><dt>Total</dt><dd>{formatMoney(order.total, order.currency)}</dd></div>
         {order.amountRefunded > 0 && <div><dt>Refunded</dt><dd>{formatMoney(order.amountRefunded, order.currency)}</dd></div>}
         {order.paidAt && <div><dt>Paid on</dt><dd>{formatDate(order.paidAt)}</dd></div>}
-        {order.canPay && order.expiresAt && <div><dt>Pay before</dt><dd>{new Date(order.expiresAt).toLocaleString()}</dd></div>}
+        {order.canPay && (order.status === "CANCELLED"
+          ? <div><dt>Payment</dt><dd>Time ran out. You can still pay now.</dd></div>
+          : order.expiresAt && <div><dt>Pay before</dt><dd>{new Date(order.expiresAt).toLocaleString()}</dd></div>)}
         <div><dt>Deliver to</dt><dd>{order.shipping.name}, {order.shipping.phone}<br />{order.shipping.address}, {order.shipping.city}{order.shipping.postalCode ? ` ${order.shipping.postalCode}` : ""}, {order.shipping.country}</dd></div>
         {order.notes && <div><dt>Notes</dt><dd>{order.notes}</dd></div>}
       </dl>
