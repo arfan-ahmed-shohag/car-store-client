@@ -1,7 +1,7 @@
 import { baseApi, unwrap, unwrapPage } from "../../api/baseApi";
 import { toSearchParams } from "../products/productApi";
 import type {
-  AdminCustomer, AdminProduct, AdminProductRow, AuthUser, CatalogOption, DashboardOverview, ExchangeRate, OptionGroupKey,
+  AdminCustomer, AdminProduct, CustomerLocation, AdminProductRow, AuthUser, CatalogOption, DashboardOverview, ExchangeRate, OptionGroupKey,
   Order, OrderStatus, Paged, PaymentStatus, UploadSignature,
 } from "../../../types/api";
 
@@ -154,9 +154,15 @@ export const adminApi = baseApi.injectEndpoints({
     }),
 
     // Customers and admins
-    getAdminUsers: builder.query<Paged<AdminCustomer>, { page?: number; limit?: number; search?: string; role?: "USER" | "ADMIN"; status?: "ACTIVE" | "BLOCKED"; sort?: "newest" | "oldest" | "name" }>({
+    getAdminUsers: builder.query<Paged<AdminCustomer>, { page?: number; limit?: number; search?: string; role?: "USER" | "ADMIN"; status?: "ACTIVE" | "BLOCKED"; sort?: "newest" | "oldest" | "name"; country?: string; region?: string; city?: string; marketing?: "true" | "false" }>({
       query: (query) => `/admin/users?${toSearchParams(query).toString()}`,
       transformResponse: unwrapPage<AdminCustomer>,
+      providesTags: ["Customers"],
+    }),
+    // Where customers live (by their default address): countries, a country's regions, or a region's cities.
+    getCustomerLocations: builder.query<CustomerLocation[], { country?: string; region?: string }>({
+      query: (query) => `/admin/users/locations?${toSearchParams(query).toString()}`,
+      transformResponse: unwrap<CustomerLocation[]>,
       providesTags: ["Customers"],
     }),
     getAdminUserSummary: builder.query<{ total: number; active: number; blocked: number; admins: number; returning: number }, void>({
@@ -207,6 +213,7 @@ export const {
   useAdminCancelOrderMutation,
   useGetAdminUsersQuery,
   useGetAdminUserSummaryQuery,
+  useGetCustomerLocationsQuery,
   useSetUserStatusMutation,
   useCreateAdminMutation,
   useDeleteUserMutation,

@@ -283,6 +283,13 @@ export interface Review {
   product: { id: string; slug: string; name: string; image: string | null };
 }
 
+/** A place with how many customers have it as their default address. */
+export interface CustomerLocation {
+  code: string;
+  name: string;
+  customers: number;
+}
+
 export interface AdminCustomer extends AuthUser {
   orderCount: number;
   totalSpent: Money;
