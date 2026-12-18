@@ -9,7 +9,7 @@ import { addToCart, MAX_QUANTITY_PER_ITEM, toShoppingItem } from "../../redux/fe
 import { formatMoney, formatPrice, selectCurrency } from "../../redux/fetchers/currency/currencySlice";
 import { currentToken } from "../../redux/fetchers/auth/authSlice";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
-import { displayVariants } from "../home/components/NewArrivalCard";
+import { displayVariants } from "../../utils/productDisplay";
 import type { CheckoutState } from "../checkout/Checkout";
 import ReviewForm from "./ReviewForm";
 import "./ViewDetails.css";
