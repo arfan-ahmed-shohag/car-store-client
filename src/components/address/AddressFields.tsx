@@ -9,7 +9,7 @@ interface Props {
   disabled?: boolean;
   /** Show the label (Home/Work/Other) and "default" controls: address book only. */
   bookControls?: boolean;
-  /** Shown under the default checkbox when this already is the default (it cannot be unset here). */
+  /** This already is the default address: it cannot be unset here, only replaced by another. */
   isCurrentDefault?: boolean;
 }
 
@@ -27,15 +27,16 @@ export default function AddressFields({ value, onChange, fieldClass, rowClass, d
       <label className={fieldClass}><span>Apartment, floor or landmark</span><input value={value.line2} onChange={(event) => set({ line2: event.target.value })} disabled={disabled} maxLength={200} placeholder="Optional" autoComplete="address-line2" /></label>
       {bookControls && (
         <div className={rowClass}>
-          <fieldset className={fieldClass} style={{ border: 0, padding: 0, margin: 0 }}>
-            <legend style={{ marginBottom: 8 }}>Label</legend>
-            <div style={{ display: "flex", gap: 16, flexWrap: "wrap" }}>
+          {/* Not fieldClass: its input styles would stretch the radio buttons. */}
+          <fieldset className="address-label-group">
+            <legend>Label</legend>
+            <div>
               {(Object.keys(LABEL_NAMES) as AddressFormValue["label"][]).map((label) => (
                 <label key={label} className="admin-check"><input type="radio" name="address-label" checked={value.label === label} onChange={() => set({ label })} disabled={disabled} /><span>{LABEL_NAMES[label]}</span></label>
               ))}
             </div>
           </fieldset>
-          <label className="admin-check" style={{ alignSelf: "end" }}>
+          <label className="admin-check address-default-check">
             <input type="checkbox" checked={value.isDefault} onChange={(event) => set({ isDefault: event.target.checked })} disabled={disabled || isCurrentDefault} />
             <span>{isCurrentDefault ? "This is your default address" : "Use as my default address"}</span>
           </label>

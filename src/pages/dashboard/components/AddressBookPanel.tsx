@@ -114,7 +114,7 @@ function AddressDialog({ address, initial, onClose }: { address: Address | null;
 
   return (
     <Modal open onOpenChange={(open) => { if (!open) onClose(); }} title={address ? "Edit address" : "Add an address"} description="Choose the location from the lists so your delivery reaches the right place.">
-      <form className="admin-form" onSubmit={submit}>
+      <form className="admin-modal__body admin-form" onSubmit={submit}>
         <AddressFields value={form} onChange={setForm} fieldClass="admin-field" rowClass="admin-field-grid" disabled={saving} bookControls isCurrentDefault={address?.isDefault} />
         {error && <p className="admin-form-error" role="alert">{error}</p>}
         <div className="admin-modal__actions">
