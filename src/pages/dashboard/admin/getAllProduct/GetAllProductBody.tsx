@@ -1,6 +1,6 @@
 import { Link } from "react-router";
 import { useDeleteCarMutation } from "../../../../redux/fetchers/cars/carApi";
-import { Cars } from "../../../products/Products";
+import type { Cars } from "../../../../types/legacy";
 import Swal from "sweetalert2";
 
 interface GetAllProductBodyProps {
