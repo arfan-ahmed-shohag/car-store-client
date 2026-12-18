@@ -78,3 +78,39 @@ export function FormPanelSkeleton({ fields = 4, title = true }: { fields?: numbe
     </section>
   );
 }
+
+/** The product editor while its options or product load: main form panels and the side column. */
+export function EditorSkeleton({ title }: { title: string }) {
+  return (
+    <div className="admin-workspace" aria-busy="true">
+      <p className="sr-only" role="status">{title}</p>
+      <div className="admin-page-heading" aria-hidden="true" style={{ display: "grid", gap: 10, marginBottom: 24 }}><Sk w={160} h={12} /><Sk w={300} h={32} /><Sk w={420} h={14} /></div>
+      <div className="admin-form admin-product-form" aria-hidden="true">
+        <div className="admin-product-form__main">
+          <FormPanelSkeleton fields={5} />
+          <FormPanelSkeleton fields={3} />
+        </div>
+        <div className="admin-product-form__side">
+          <FormPanelSkeleton fields={3} />
+          <FormPanelSkeleton fields={5} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/** A dashboard page while its code loads (lazy routes): heading, summary cards and a list panel. */
+export function PageSkeleton() {
+  return (
+    <div className="admin-workspace" aria-busy="true">
+      <p className="sr-only" role="status">Loading…</p>
+      <div aria-hidden="true" style={{ display: "grid", gap: 10, marginBottom: 24 }}><Sk w={140} h={12} /><Sk w={240} h={32} /><Sk w={380} h={14} /></div>
+      <SummaryCardsSkeleton />
+      <section className="admin-panel" aria-hidden="true">
+        <div style={{ display: "grid", gap: 18, padding: 24 }}>
+          {Array.from({ length: 6 }, (_, index) => <Sk key={index} w={`${92 - (index % 3) * 9}%`} h={14} />)}
+        </div>
+      </section>
+    </div>
+  );
+}

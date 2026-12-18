@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
+import { EditorSkeleton } from "../../components/DashboardSkeletons";
 import { Link, useNavigate, useParams } from "react-router";
 import { ArrowLeft, ImagePlus, Plus, Save, Settings2, Star, Trash2, X } from "lucide-react";
 import { toast } from "sonner";
 import { AdminNumberInput, AdminSelect } from "../../components/AdminControls";
-import { EmptyState, LoadingState, PageHeading } from "../../components/DashboardUi";
+import { EmptyState, PageHeading } from "../../components/DashboardUi";
 import { useCreateProductMutation, useGetAdminProductQuery, useGetExchangeRateQuery, useGetUploadSignatureMutation, useUpdateProductMutation } from "../../../../redux/fetchers/admin/adminApi";
 import { useGetCatalogOptionsQuery } from "../../../../redux/fetchers/products/productApi";
 import { apiErrorMessage } from "../../../../redux/api/baseApi";
@@ -110,7 +111,7 @@ function ProductForm({ product }: { product?: AdminProduct }) {
     }
   };
 
-  if (optionsLoading) return <div className="admin-workspace"><LoadingState /></div>;
+  if (optionsLoading) return <EditorSkeleton title="Loading product options…" />;
   const usedColors = new Set(draft.variants.map((variant) => variant.colorId));
   const totalStock = draft.variants.filter((variant) => variant.active).reduce((sum, variant) => sum + variant.stock, 0);
 
@@ -306,7 +307,7 @@ function ProductForm({ product }: { product?: AdminProduct }) {
 export default function AdminProductEditor() {
   const { id } = useParams();
   const { data: product, isLoading, isError } = useGetAdminProductQuery(id ?? "", { skip: !id, refetchOnMountOrArgChange: true });
-  if (id && isLoading) return <div className="admin-workspace"><LoadingState label="Loading product…" /></div>;
+  if (id && isLoading) return <EditorSkeleton title="Loading product…" />;
   if (id && (isError || !product)) {
     return (
       <div className="admin-workspace"><section className="admin-panel">
