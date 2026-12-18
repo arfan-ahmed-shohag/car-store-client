@@ -1,4 +1,4 @@
-import { useId } from "react";
+import { useId, type ReactNode } from "react";
 import { useGetAreasQuery, useGetCitiesQuery, useGetCountriesQuery, useGetPostOfficesQuery, useGetRegionsQuery } from "../../redux/fetchers/account/locationApi";
 import { OTHER_CITY, type LocationValue } from "./addressFormat";
 
@@ -37,77 +37,87 @@ export default function LocationFields({ value, onChange, fieldClass, rowClass, 
   const others = countries.filter((item) => !PINNED.includes(item.code));
   const needsRegion = regions.length > 0;
   // With no list for the region (or no regions at all), the city is typed.
-  const cityTyped = !hasArea && (value.cityCode === OTHER_CITY || (!regionsLoading && !needsRegion) || (Boolean(value.regionCode) && !citiesLoading && cities.length === 0));
-  const loadingText = (loading: boolean, label: string) => (loading ? "Loading…" : `Select ${label.toLowerCase()}`);
+  const noCityList = (!regionsLoading && !needsRegion) || (Boolean(value.regionCode) && !citiesLoading && cities.length === 0);
+  const cityTyped = !hasArea && (value.cityCode === OTHER_CITY || noCityList);
+  // Lower levels stay on screen, disabled, until the level above them is chosen.
+  const cityWaiting = needsRegion && !value.regionCode;
+  const areaWaiting = !realCity;
+  const placeholder = (loading: boolean, label: string, waitingFor?: string) =>
+    loading ? "Loading…" : waitingFor ? `Select ${waitingFor.toLowerCase()} first` : `Select ${label.toLowerCase()}`;
 
+  // Fields are laid out two per row in order, so a level a country doesn't have leaves no gap.
+  const fields: ReactNode[] = [
+    <label key="country" className={fieldClass}>
+      <span>Country *</span>
+      <select value={value.countryCode} disabled={disabled || countriesLoading} required autoComplete="country"
+        onChange={(event) => onChange({ countryCode: event.target.value, regionCode: "", cityCode: "", cityName: "", areaCode: "", postalCode: "" })}>
+        {countriesLoading && <option value={value.countryCode}>Loading…</option>}
+        {pinned.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+        {pinned.length > 0 && <option disabled>──────────</option>}
+        {others.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+      </select>
+    </label>,
+  ];
+  if (needsRegion || regionsLoading) fields.push(
+    <label key="region" className={fieldClass}>
+      <span>{levels.region} *</span>
+      <select value={value.regionCode} disabled={disabled || regionsLoading} required autoComplete="address-level1"
+        onChange={(event) => set({ regionCode: event.target.value, cityCode: "", cityName: "", areaCode: "", postalCode: "" })}>
+        <option value="">{placeholder(regionsLoading, levels.region)}</option>
+        {regions.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+      </select>
+    </label>,
+  );
+  if (!noCityList) fields.push(
+    <label key="city" className={fieldClass}>
+      <span>{levels.city} *</span>
+      <select value={value.cityCode} disabled={disabled || citiesLoading || cityWaiting} required autoComplete="address-level2"
+        onChange={(event) => set({ cityCode: event.target.value, cityName: "", areaCode: "", postalCode: "" })}>
+        <option value="">{placeholder(citiesLoading, levels.city, cityWaiting ? levels.region : undefined)}</option>
+        {cities.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+        {!hasArea && <option value={OTHER_CITY}>Other (type it)</option>}
+      </select>
+    </label>,
+  );
+  if (cityTyped) fields.push(
+    <label key="city-name" className={fieldClass}>
+      <span>{levels.city} name *</span>
+      <input value={value.cityName} onChange={(event) => set({ cityName: event.target.value })} disabled={disabled} required minLength={2} maxLength={120} autoComplete="address-level2" />
+    </label>,
+  );
+  if (hasArea) fields.push(
+    <label key="area" className={fieldClass}>
+      <span>{levels.area} *</span>
+      <select value={value.areaCode} disabled={disabled || areasLoading || areaWaiting} required autoComplete="address-level3"
+        onChange={(event) => set({ areaCode: event.target.value, postalCode: "" })}>
+        <option value="">{placeholder(areasLoading, levels.area ?? "area", areaWaiting ? levels.city : undefined)}</option>
+        {areas.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
+      </select>
+    </label>,
+  );
+  fields.push(
+    <label key="postal" className={fieldClass}>
+      <span>{postOffices.length ? "Post office / postal code" : "Postal code"}</span>
+      <input value={value.postalCode} onChange={(event) => set({ postalCode: event.target.value })} disabled={disabled} maxLength={20} autoComplete="postal-code"
+        list={postOffices.length ? `${id}-post-offices` : undefined} placeholder={postOffices.length ? "Choose or type" : "Optional"} />
+      {postOffices.length > 0 && (
+        <datalist id={`${id}-post-offices`}>
+          {postOffices.map((office) => <option key={`${office.name}-${office.code}`} value={office.code}>{office.name}</option>)}
+        </datalist>
+      )}
+    </label>,
+  );
+
+  const rows: ReactNode[][] = [];
+  for (let index = 0; index < fields.length; index += 2) rows.push(fields.slice(index, index + 2));
   return (
     <>
-      <div className={rowClass}>
-        <label className={fieldClass}>
-          <span>Country *</span>
-          <select value={value.countryCode} disabled={disabled || countriesLoading} required autoComplete="country"
-            onChange={(event) => onChange({ countryCode: event.target.value, regionCode: "", cityCode: "", cityName: "", areaCode: "", postalCode: "" })}>
-            {countriesLoading && <option value={value.countryCode}>Loading…</option>}
-            {pinned.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
-            {pinned.length > 0 && <option disabled>──────────</option>}
-            {others.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
-          </select>
-        </label>
-        {(needsRegion || regionsLoading) && (
-          <label className={fieldClass}>
-            <span>{levels.region} *</span>
-            <select value={value.regionCode} disabled={disabled || regionsLoading} required autoComplete="address-level1"
-              onChange={(event) => set({ regionCode: event.target.value, cityCode: "", cityName: "", areaCode: "", postalCode: "" })}>
-              <option value="">{loadingText(regionsLoading, levels.region)}</option>
-              {regions.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
-            </select>
-          </label>
-        )}
-      </div>
-
-      <div className={rowClass}>
-        {(!needsRegion || value.regionCode) && (cities.length > 0 || citiesLoading) && (
-          <label className={fieldClass}>
-            <span>{levels.city} *</span>
-            <select value={value.cityCode} disabled={disabled || citiesLoading} required autoComplete="address-level2"
-              onChange={(event) => set({ cityCode: event.target.value, cityName: "", areaCode: "", postalCode: "" })}>
-              <option value="">{loadingText(citiesLoading, levels.city)}</option>
-              {cities.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
-              {!hasArea && <option value={OTHER_CITY}>Other (type it)</option>}
-            </select>
-          </label>
-        )}
-        {cityTyped && (
-          <label className={fieldClass}>
-            <span>{levels.city} name *</span>
-            <input value={value.cityName} onChange={(event) => set({ cityName: event.target.value })} disabled={disabled} required minLength={2} maxLength={120} autoComplete="address-level2" />
-          </label>
-        )}
-        {hasArea && realCity && (
-          <label className={fieldClass}>
-            <span>{levels.area} *</span>
-            <select value={value.areaCode} disabled={disabled || areasLoading} required autoComplete="address-level3"
-              onChange={(event) => set({ areaCode: event.target.value, postalCode: "" })}>
-              <option value="">{loadingText(areasLoading, levels.area ?? "area")}</option>
-              {areas.map((item) => <option key={item.code} value={item.code}>{item.name}</option>)}
-            </select>
-          </label>
-        )}
-      </div>
-
-      <div className={rowClass}>
-        <label className={fieldClass}>
-          <span>{postOffices.length ? "Post office / postal code" : "Postal code"}</span>
-          <input value={value.postalCode} onChange={(event) => set({ postalCode: event.target.value })} disabled={disabled} maxLength={20} autoComplete="postal-code"
-            list={postOffices.length ? `${id}-post-offices` : undefined} placeholder={postOffices.length ? "Choose or type" : "Optional"} />
-          {postOffices.length > 0 && (
-            <datalist id={`${id}-post-offices`}>
-              {postOffices.map((office) => <option key={`${office.name}-${office.code}`} value={office.code}>{office.name}</option>)}
-            </datalist>
-          )}
-        </label>
-        <span />
-      </div>
+      {rows.map((row, index) => (
+        <div key={index} className={rowClass}>
+          {row}
+          {row.length === 1 && <span />}
+        </div>
+      ))}
     </>
   );
 }
