@@ -1,29 +1,46 @@
-import { useTheme } from "next-themes"
-import { Toaster as Sonner } from "sonner"
+import { Toaster as Sonner } from "sonner";
+import { CircleAlert, CircleCheck, Info, Loader2, TriangleAlert, X } from "lucide-react";
+import "./toast.css";
 
-type ToasterProps = React.ComponentProps<typeof Sonner>
+type ToasterProps = React.ComponentProps<typeof Sonner>;
 
-const Toaster = ({ ...props }: ToasterProps) => {
-  const { theme = "system" } = useTheme()
+/** App-wide toasts in AutoSphere's own look: light and dark follow the `.dark` class on <html>. */
+const Toaster = (props: ToasterProps) => (
+  <Sonner
+    position="top-right"
+    offset={84}
+    gap={10}
+    visibleToasts={4}
+    duration={4500}
+    closeButton
+    icons={{
+      success: <CircleCheck />,
+      error: <CircleAlert />,
+      warning: <TriangleAlert />,
+      info: <Info />,
+      loading: <Loader2 className="as-toast__spin" />,
+      close: <X />,
+    }}
+    toastOptions={{
+      unstyled: true,
+      classNames: {
+        toast: "as-toast",
+        icon: "as-toast__icon",
+        content: "as-toast__content",
+        title: "as-toast__title",
+        description: "as-toast__description",
+        closeButton: "as-toast__close",
+        actionButton: "as-toast__action",
+        cancelButton: "as-toast__cancel",
+        success: "as-toast--success",
+        error: "as-toast--error",
+        warning: "as-toast--warning",
+        info: "as-toast--info",
+        loading: "as-toast--loading",
+      },
+    }}
+    {...props}
+  />
+);
 
-  return (
-    <Sonner
-      theme={theme as ToasterProps["theme"]}
-      className="toaster group"
-      toastOptions={{
-        classNames: {
-          toast:
-            "group toast group-[.toaster]:bg-background group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-lg",
-          description: "group-[.toast]:text-muted-foreground",
-          actionButton:
-            "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
-          cancelButton:
-            "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
-        },
-      }}
-      {...props}
-    />
-  )
-}
-
-export { Toaster }
+export { Toaster };

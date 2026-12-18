@@ -42,7 +42,6 @@
     "react-scroll-to-top": "^3.1.0",
     "react-simple-star-rating": "^5.1.7",
     "react-slick": "^0.30.3",
-    "react-toastify": "^11.0.3",
     "redux-persist": "^6.0.0",
     "shadcn": "^2.3.0",
     "slick-carousel": "^1.8.1",
