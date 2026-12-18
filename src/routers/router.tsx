@@ -15,6 +15,8 @@ import Home from "../pages/home/Home";
 import VerifyOrder from "../pages/verifyOrder/VerifyOrder";
 import Cart from "../pages/cart/Cart";
 import Checkout from "../pages/checkout/Checkout";
+import Wishlist from "../pages/wishlist/Wishlist";
+import Compare from "../pages/compare/Compare";
 import Contact from "../pages/contact/Contact";
 import About from "../pages/about/About";
 import Faq from "../pages/faq/Faq";
@@ -43,6 +45,14 @@ export const router = createBrowserRouter([
       {
         path: "cart",
         element: <Cart />,
+      },
+      {
+        path: "wishlist",
+        element: <Wishlist />,
+      },
+      {
+        path: "compare",
+        element: <Compare />,
       },
       {
         path: "checkout",
