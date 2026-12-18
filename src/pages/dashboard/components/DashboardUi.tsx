@@ -30,6 +30,15 @@ export function EmptyState({ title = "No results found", description = "Try anot
   return <div className="admin-empty"><Search aria-hidden="true" /><h3>{title}</h3><p>{description}</p>{children}</div>;
 }
 
+export function SearchField({ value, onChange, placeholder }: { value: string; onChange: (value: string) => void; placeholder: string }) {
+  return (
+    <label className="admin-search">
+      <Search aria-hidden="true" /><span className="sr-only">{placeholder}</span>
+      <input type="search" value={value} onChange={(event) => onChange(event.target.value)} placeholder={placeholder} maxLength={100} />
+    </label>
+  );
+}
+
 export function LoadingState({ label = "Loading…" }: { label?: string }) {
   return <div className="admin-loading" role="status"><LoaderCircle className="animate-spin" aria-hidden="true" />{label}</div>;
 }
