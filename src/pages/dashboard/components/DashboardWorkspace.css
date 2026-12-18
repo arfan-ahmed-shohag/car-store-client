@@ -435,3 +435,20 @@
   .admin-modal *,
   .admin-workspace * { transition: none !important; }
 }
+
+/* Order and payment states from the API */
+.admin-badge--shipped { background: rgb(74 112 149 / 9%); color: #4b6f94; }
+.admin-badge--unpaid { background: rgb(182 130 32 / 10%); color: #946d24; }
+.admin-badge--failed,
+.admin-badge--expired { background: rgb(170 87 66 / 9%); color: #a45e4d; }
+.dark .admin-badge--shipped { color: #9bb8d3; }
+.dark .admin-badge--unpaid { color: #d9b66d; }
+.dark .admin-badge--failed,
+.dark .admin-badge--expired { color: #e0a090; }
+.admin-avatar--image { overflow: hidden; padding: 0; }
+.admin-avatar--image img { width: 100%; height: 100%; object-fit: cover; }
+.admin-loading { display: flex; min-height: 240px; align-items: center; justify-content: center; gap: 10px; color: var(--dashboard-muted); font-size: 13px; }
+.admin-loading svg { width: 20px; height: 20px; }
+.admin-table__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.admin-stars { display: inline-flex; gap: 2px; color: #f57c1f; }
+.admin-stars svg { width: 14px; height: 14px; }
