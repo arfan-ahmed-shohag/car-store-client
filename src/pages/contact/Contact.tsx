@@ -1,6 +1,6 @@
 import { FieldValues, useForm } from "react-hook-form";
-import { useCreateContactMutation } from "../../redux/fetchers/orders/orderApi";
-import { useEffect } from "react";
+import { useSendContactMessageMutation } from "../../redux/fetchers/products/productApi";
+import { apiErrorMessage } from "../../redux/api/baseApi";
 import { toast } from "sonner";
 import { Button } from "../../components/ui/button";
 import { ArrowUpRight, LoaderCircle, Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react";
@@ -9,39 +9,25 @@ import { footerContent, footerSocialProfiles } from "../shared/footerData";
 import "./Contact.css";
 import "../shared/PageHero.css";
 
-class CustomError extends Error {
-  data?: { message?: string };
-  constructor(message: string, data?: { message?: string }) {
-    super(message);
-    this.data = data;
-  }
-}
-
 const Contact = () => {
   const { register, handleSubmit, reset } = useForm();
-
-  const [createContact, { data, isLoading, isSuccess, error }] =
-    useCreateContactMutation();
+  const [createContact, { isLoading }] = useSendContactMessageMutation();
 
   const onSubmit = async (data: FieldValues) => {
-    await createContact(data);
-    reset();
+    const toastId = "contact";
+    toast.loading("Sending your message…", { id: toastId });
+    try {
+      await createContact({
+        name: String(data.name ?? "").trim(),
+        email: String(data.email ?? "").trim(),
+        message: String(data.message ?? "").trim(),
+      }).unwrap();
+      toast.success("Thanks! Your message is on its way. We'll get back to you soon.", { id: toastId });
+      reset();
+    } catch (error) {
+      toast.error(apiErrorMessage(error, "We couldn't send your message. Please try again."), { id: toastId });
+    }
   };
-
-  useEffect(() => {
-    const loaderKey = "contact";
-    if (isLoading) {
-      toast.loading("processing ...", { id: loaderKey });
-    }
-    if (isSuccess) {
-      toast.success(data?.message, { id: loaderKey });
-    }
-    if (error) {
-      toast.error((error as CustomError)?.data?.message, {
-        id: loaderKey,
-      });
-    }
-  }, [data?.message, error, isLoading, isSuccess]);
   return (
     <main className="contact-page">
       <section className="page-hero contact-hero" aria-labelledby="contact-title">
