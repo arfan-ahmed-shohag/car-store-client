@@ -1,98 +1,107 @@
-import { ShoppingCart, Star, Wallet } from "lucide-react";
 import { Link } from "react-router";
-import Loader from "../../../shared/Loader";
-import { useGetSingleUserQuery } from "../../../../redux/fetchers/users/userAPi";
-import { useGetIndividualOrderQuery } from "../../../../redux/fetchers/orders/orderApi";
-import { useGetSingleUserReviewsQuery } from "../../../../redux/fetchers/review/reviewApi";
-import { Order } from "../getMyOrders/GetMyOrder";
+import { ArrowRight, CreditCard } from "lucide-react";
+import { useAppSelector } from "../../../../redux/hooks";
+import { user as selectUser } from "../../../../redux/fetchers/auth/authSlice";
+import { formatMoney, selectCurrency } from "../../../../redux/fetchers/currency/currencySlice";
+import { useGetMyDashboardQuery } from "../../../../redux/fetchers/account/accountApi";
+import { useGetMyOrdersQuery } from "../../../../redux/fetchers/orders/orderApi";
+import { Avatar, EmptyState, LoadingState, OrderStatusBadge, PageHeading, PaymentStatusBadge } from "../../components/DashboardUi";
+import { formatDate } from "../../components/dashboardFormat";
+import { OrderItemsCell } from "../../components/OrderParts";
+import { usePayForOrder } from "../../components/usePayForOrder";
 
 const UserDashboard = () => {
-  const { data, isLoading } = useGetSingleUserQuery(undefined);
-  const { data: orderData, isLoading: orderLoading } =
-    useGetIndividualOrderQuery(undefined);
-  const { data: userReview, isLoading: reviewLoading } =
-    useGetSingleUserReviewsQuery(undefined);
+  const currentUser = useAppSelector(selectUser);
+  const currency = useAppSelector(selectCurrency);
+  const { data: summary, isLoading } = useGetMyDashboardQuery();
+  const { data: recent, isLoading: ordersLoading } = useGetMyOrdersQuery({ page: 1, limit: 5 });
+  const { pay, payingId } = usePayForOrder();
+  const status = summary?.status ?? {};
+  const inProgress = (status.PENDING ?? 0) + (status.PROCESSING ?? 0) + (status.SHIPPED ?? 0);
+  const awaitingPayment = (recent?.items ?? []).filter((order) => order.canPay);
+  const otherCurrency = currency === "USD" ? "BDT" : "USD";
 
-  if (reviewLoading) {
-    return <Loader />;
-  }
-
-  if (orderLoading) {
-    return <Loader />;
-  }
-
-  if (isLoading) {
-    return <Loader />;
-  }
-
-  const transaction = (orderData?.data || []).filter(
-    (data: Order) => (data.transaction && data.transaction.sp_message == "Success")
-  );
-
-
-  const orders = orderData?.data?.length;
-  const totalReview = userReview?.data?.length;
-
-  const user = data?.data;
+  const cards = [
+    { title: "Orders", count: summary?.orders ?? 0, note: "Placed with AutoSphere" },
+    { title: "In progress", count: inProgress, note: "Awaiting payment or delivery" },
+    { title: "Delivered", count: status.DELIVERED ?? 0, note: "Cars already on the road" },
+    { title: "Reviews", count: summary?.reviews ?? 0, note: "Thanks for sharing" },
+  ];
 
   return (
-    <div className="relative overflow-x-auto max-h-[80vh] flex items-center justify-center p-10">
-      <div>
-        <h1 className="text-3xl font-semibold dark:text-white font-cinzel mb-4">
-          Welcome Back !
-        </h1>
-        <section className="bg-gray-100 dark:bg-gray-800 flex items-center justify-center">
-          <div className="flex border border-gray-300 dark:border-gray-700 rounded-lg overflow-hidden shadow-lg">
-            {/* <!-- Left Section --> */}
-            <div className="bg-[#FFEDD5] px-[170px] py-[90px] flex flex-col items-center justify-center">
-              <img
-                src={user?.profileImg}
-                className="w-40 h-40 bg-white dark:bg-gray-800 rounded-full border-2 border-orange-500"
-                alt="profile image"
-              />
-              <h2 className="mt-4 text-3xl font-semibold text-black font-cinzel drop-shadow-lg">
-                {user?.firstName} {user?.lastName}
-              </h2>
-            </div>
+    <div className="admin-workspace">
+      <PageHeading eyebrow="Your workspace" title={`Welcome back${currentUser ? `, ${currentUser.firstName}` : ""}!`} description="Your orders, payments and reviews in one place.">
+        <Link className="admin-button admin-button--primary" to="/products">Find your next car <ArrowRight aria-hidden="true" /></Link>
+      </PageHeading>
 
-            {/* <!-- Right Section --> */}
-            <div className="px-[150px] py-[90px] bg-[#FEF9C3] border-l-2 border-red-300">
-              <h3 className="text-4xl font-semibold font-cinzel text-black">
-                Your Activities
-              </h3>
-              <ul className="mt-4 space-y-2">
-                <li className="flex gap-2 items-center text-[#0088FE]">
-                  <ShoppingCart size={24} />
-                  <Link
-                    to="/user/order"
-                    className="hover:underline text-[24px] font-semibold"
-                  >
-                    Orders: {orders}
-                  </Link>
-                </li>
-                <li className="flex gap-2 items-center text-[#00C4A1]">
-                  <Star size={24} />
-                  <Link
-                    to="/user/review"
-                    className="hover:underline text-[24px] font-semibold"
-                  >
-                    Reviews: {totalReview}
-                  </Link>
-                </li>
-                <li className="flex gap-2 items-center text-[#FF8042]">
-                  <Wallet size={24} />
-                  <Link
-                    to=""
-                    className="hover:underline text-[24px] font-semibold"
-                  >
-                    Payment: {transaction?.length}
-                  </Link>
-                </li>
-              </ul>
+      {isLoading ? <LoadingState label="Loading your summary…" /> : (
+        <>
+          <div className="admin-summary-cards">
+            {cards.map((item) => <article key={item.title}><p>{item.title}</p><strong>{item.count}</strong><span>{item.note}</span></article>)}
+          </div>
+
+          <section className="admin-panel">
+            <div className="admin-panel__heading">
+              <div className="admin-person">
+                <Avatar name={currentUser?.fullName ?? "Customer"} imageUrl={currentUser?.avatarUrl} seed={currentUser?.id} />
+                <div><h3>{currentUser?.fullName}</h3><p>{currentUser?.email}</p></div>
+              </div>
+              <div style={{ textAlign: "right" }}>
+                <p>Total spent</p>
+                <h3>{formatMoney(summary?.spent[currency] ?? 0, currency)}</h3>
+                {(summary?.spent[otherCurrency] ?? 0) > 0 && <p>+ {formatMoney(summary!.spent[otherCurrency], otherCurrency)}</p>}
+              </div>
             </div>
+          </section>
+        </>
+      )}
+
+      {awaitingPayment.length > 0 && (
+        <section className="admin-panel" aria-labelledby="awaiting-payment-title">
+          <div className="admin-panel__heading"><div><h3 id="awaiting-payment-title">Waiting for your payment</h3><p>Your cars are reserved until the time shown. Pay to confirm them.</p></div></div>
+          <div className="admin-table-scroll">
+            <table className="admin-table">
+              <tbody>
+                {awaitingPayment.map((order) => (
+                  <tr key={order.id}>
+                    <td>{order.number}<span className="admin-cell-note">Pay before {order.expiresAt ? new Date(order.expiresAt).toLocaleString() : "—"}</span></td>
+                    <td><OrderItemsCell order={order} /></td>
+                    <td className="admin-table__right admin-table__amount">{formatMoney(order.total, order.currency)}</td>
+                    <td><div className="admin-table__actions"><button type="button" className="admin-button admin-button--primary" onClick={() => pay(order)} disabled={payingId === order.id}><CreditCard aria-hidden="true" />Pay now</button></div></td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
         </section>
-      </div>
+      )}
+
+      <section className="admin-panel" aria-labelledby="recent-orders-title">
+        <div className="admin-panel__heading">
+          <div><h3 id="recent-orders-title">Recent orders</h3><p>Your latest purchases.</p></div>
+          <Link className="admin-text-link" to="/user/order">View all <ArrowRight aria-hidden="true" /></Link>
+        </div>
+        {ordersLoading ? <LoadingState /> : !recent?.items.length ? (
+          <EmptyState title="No orders yet" description="When you buy a car, you can follow it here." />
+        ) : (
+          <div className="admin-table-scroll">
+            <table className="admin-table">
+              <thead><tr><th>Order</th><th>Cars</th><th>Payment</th><th>Status</th><th className="admin-table__right">Total</th></tr></thead>
+              <tbody>
+                {recent.items.map((order) => (
+                  <tr key={order.id}>
+                    <td>{order.number}<span className="admin-cell-note">{formatDate(order.createdAt)}</span></td>
+                    <td><OrderItemsCell order={order} /></td>
+                    <td><PaymentStatusBadge status={order.paymentStatus} /></td>
+                    <td><OrderStatusBadge status={order.status} /></td>
+                    <td className="admin-table__right admin-table__amount">{formatMoney(order.total, order.currency)}</td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+        )}
+      </section>
     </div>
   );
 };
