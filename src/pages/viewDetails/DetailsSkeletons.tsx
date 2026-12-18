@@ -1,47 +1,36 @@
 import { Sk } from "../../components/skeleton/Sk";
+import { ArrivalCardSkeleton } from "../../components/skeleton/CarCardSkeletons";
 
-/** The car details page while the product loads: gallery, summary card and specifications. */
+/** The car details page while the car loads: title, gallery, key specs and the price card. */
 export function CarDetailsSkeleton() {
   return (
     <main className="car-details" aria-busy="true">
       <p className="sr-only" role="status">Loading car details…</p>
       <div className="car-details__container" aria-hidden="true">
-        <div className="car-details__breadcrumb"><Sk w={220} h={14} /></div>
-        <section className="car-details__overview">
-          <div className="car-gallery">
-            <div className="car-gallery__stage"><Sk className="sk-fill" /></div>
-            <div className="car-gallery__thumbnails">
-              {Array.from({ length: 4 }, (_, index) => <Sk key={index} w={96} h={76} />)}
+        <div className="car-details__breadcrumb"><Sk w={260} h={14} /></div>
+        <header className="cd-head">
+          <div style={{ display: "grid", gap: 12, flex: 1 }}><Sk w={180} h={12} /><Sk w="55%" h={38} /><Sk w="40%" h={16} /></div>
+          <div className="cd-head__actions">{Array.from({ length: 3 }, (_, index) => <Sk key={index} w={96} h={40} />)}</div>
+        </header>
+        <div className="cd-layout">
+          <div className="cd-content">
+            <div className="cd-gallery">
+              <div className="cd-gallery__stage"><Sk className="sk-fill" /></div>
+              <div className="cd-gallery__thumbs">{Array.from({ length: 5 }, (_, index) => <Sk key={index} w={104} h={78} />)}</div>
             </div>
-          </div>
-          <div className="car-summary">
-            <div className="car-summary__top"><Sk w={90} h={14} /><Sk w={86} h={26} /></div>
-            <Sk w="78%" h={34} style={{ marginBottom: 14 }} />
-            <Sk w={150} h={18} style={{ marginBottom: 20 }} />
-            <Sk w={190} h={30} style={{ marginBottom: 20 }} />
-            <Sk w="96%" /><Sk w="90%" /><Sk w="64%" />
-            <div style={{ display: "flex", gap: 10, marginTop: 24 }}>
-              {Array.from({ length: 4 }, (_, index) => <Sk key={index} w={34} h={34} className="sk-circle" />)}
+            <div className="cd-keyspecs">
+              {Array.from({ length: 8 }, (_, index) => <div key={index}><Sk w={22} h={22} className="sk-circle" /><Sk w="50%" h={12} /><Sk w="70%" h={15} /></div>)}
             </div>
-            <div className="car-summary__highlights">
-              {Array.from({ length: 6 }, (_, index) => (
-                <div key={index}><Sk w={20} h={20} className="sk-circle" /><div style={{ flex: 1, display: "grid", gap: 7 }}><Sk w="50%" h={12} /><Sk w="70%" h={14} /></div></div>
-              ))}
+            <div className="cd-section" style={{ display: "grid", gap: 10 }}><Sk w={160} h={26} /><Sk w="96%" /><Sk w="90%" /><Sk w="70%" /></div>
+          </div>
+          <aside className="cd-buy">
+            <div className="cd-buy__card" style={{ display: "grid", gap: 14 }}>
+              <div className="cd-buy__top"><Sk w={80} h={26} /><Sk w={100} h={30} /></div>
+              <Sk w="60%" h={40} /><Sk w="45%" h={16} /><Sk w="70%" h={16} />
+              <div style={{ display: "flex", gap: 10 }}>{Array.from({ length: 4 }, (_, index) => <Sk key={index} w={34} h={34} className="sk-circle" />)}</div>
+              <Sk h={48} /><Sk h={48} />
+              {Array.from({ length: 3 }, (_, index) => <Sk key={index} w="85%" h={14} />)}
             </div>
-            <div className="car-summary__purchase"><Sk h={48} /><Sk h={48} /></div>
-            <Sk h={48} style={{ marginTop: 12 }} />
-          </div>
-        </section>
-        <div className="car-details__lower">
-          <div className="car-details__information">
-            <div className="car-details__heading" style={{ display: "grid", gap: 12 }}><Sk w={140} h={12} /><Sk w={220} h={30} /></div>
-            <dl className="car-specifications__table">
-              {Array.from({ length: 8 }, (_, index) => <div key={index}><Sk w="60%" h={14} /><Sk w={`${55 + ((index * 17) % 35)}%`} h={14} /></div>)}
-            </dl>
-          </div>
-          <aside className="car-similar">
-            <div className="car-details__heading" style={{ display: "grid", gap: 12 }}><Sk w={120} h={12} /><Sk w={200} h={30} /></div>
-            <SimilarCarsSkeleton />
           </aside>
         </div>
       </div>
@@ -49,17 +38,11 @@ export function CarDetailsSkeleton() {
   );
 }
 
-/** "You may also like" cards: thumbnail, name and price. */
+/** "Similar cars": the same cards the catalogue shows. */
 export function SimilarCarsSkeleton() {
   return (
-    <div className="car-similar__list" aria-hidden="true">
-      {Array.from({ length: 3 }, (_, index) => (
-        <div key={index} className="car-similar__card">
-          <div className="car-similar__image" style={{ position: "relative" }}><Sk className="sk-fill" /></div>
-          <div><Sk w="85%" h={15} /><Sk w="45%" h={14} style={{ marginTop: 10 }} /></div>
-          <span />
-        </div>
-      ))}
+    <div className="cd-similar__grid" aria-hidden="true">
+      {Array.from({ length: 4 }, (_, index) => <ArrivalCardSkeleton key={index} />)}
     </div>
   );
 }
