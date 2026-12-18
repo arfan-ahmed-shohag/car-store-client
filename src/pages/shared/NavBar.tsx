@@ -6,8 +6,8 @@ import { toast } from "react-toastify";
 import { cn } from "../../lib/utils";
 import { Button } from "../../components/ui/button";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../../components/ui/collapsible";
-import { currentToken, logOut, user } from "../../redux/fetchers/auth/authSlice";
-import { useAppDispatch } from "../../redux/hooks";
+import { currentToken, user } from "../../redux/fetchers/auth/authSlice";
+import { useLogout } from "../../redux/fetchers/auth/useLogout";
 import { ThemeToggle } from "../component/themeToggle";
 import BrandLogo from "./BrandLogo";
 import "./NavBar.css";
@@ -25,7 +25,7 @@ const NavBar = () => {
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const userToken = useSelector(currentToken);
   const userInfo = useSelector(user);
-  const dispatch = useAppDispatch();
+  const logout = useLogout();
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
@@ -53,9 +53,9 @@ const NavBar = () => {
     };
   }, [isVisible]);
 
-  const handleLogout = () => {
-    dispatch(logOut());
+  const handleLogout = async () => {
     setIsVisible(false);
+    await logout();
     toast.success("Logout Successfully!");
   };
 
