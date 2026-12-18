@@ -131,7 +131,7 @@ export const adminApi = baseApi.injectEndpoints({
     }),
 
     // Orders
-    getAdminOrders: builder.query<Paged<Order>, { page?: number; limit?: number; status?: OrderStatus; paymentStatus?: PaymentStatus; search?: string }>({
+    getAdminOrders: builder.query<Paged<Order>, { page?: number; limit?: number; status?: OrderStatus; paymentStatus?: PaymentStatus; search?: string; country?: string; region?: string }>({
       query: (query) => `/admin/orders?${toSearchParams(query).toString()}`,
       transformResponse: unwrapPage<Order>,
       providesTags: ["Orders"],
