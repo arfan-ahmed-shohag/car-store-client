@@ -1,14 +1,14 @@
 import CarCollectionSection from "./CarCollectionSection";
-import { demoFeaturedCars } from "../data/featuredCars";
-import type { ArrivalCar } from "../data/newArrivals";
+import type { ProductCard } from "../../../types/api";
 
-export default function FeaturedCars({ cars = demoFeaturedCars }: { cars?: readonly ArrivalCar[] }) {
+export default function FeaturedCars({ cars, loading }: { cars: readonly ProductCard[]; loading?: boolean }) {
   return (
     <CarCollectionSection
       id="featured-cars"
       title="Featured cars"
       description="Explore our handpicked cars for your next journey."
       cars={cars}
+      loading={loading}
       badgeLabel="Featured"
       previewLabel="Featured car"
     />

@@ -1,85 +1,50 @@
-import { Banner } from "./components/Banner";
-import ShopByBrand from "./components/ShopByBrand";
-// import HowItWorks from "./components/HowItWorks";
+import { Banner, type BannerSlide } from "./components/Banner";
+import ShopByBrand, { type ShopBrand } from "./components/ShopByBrand";
 import NewArrivals from "./components/NewArrivals";
 import PromotionalOffers from "./components/PromotionalOffers";
 import FeaturedCars from "./components/FeaturedCars";
 import NewsletterDeal from "./components/NewsletterDeal";
 import ExploreCars from "./components/ExploreCars";
 import CarCta from "./components/CarCta";
-// import OurPartners from "./components/OurPartners";
-// import PopularCars from "./components/PopularCars";
-// import WhyChooseUs from "./components/WhyChooseUs";
+import type { PromotionalOffer } from "./data/promotionalOffers";
+import { useGetHomeContentQuery } from "../../redux/fetchers/products/productApi";
 import "./Home.css";
 
-// const brands = [
-//   {
-//     "id": 1,
-//     "name": "Toyota",
-//     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/9/9d/Toyota_carlogo.svg/1024px-Toyota_carlogo.svg.png"
-//   },
-//   {
-//     "id": 2,
-//     "name": "Tesla",
-//     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/b/bd/Tesla_Motors.svg/1024px-Tesla_Motors.svg.png"
-//   },
-//   {
-//     "id": 3,
-//     "name": "Audi",
-//     "logo": "https://cdn.worldvectorlogo.com/logos/audi-11.svg"
-//   },
-//   {
-//     "id": 4,
-//     "name": "BMW",
-//     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/BMW.svg/1024px-BMW.svg.png"
-//   },
-//   {
-//     "id": 5,
-//     "name": "Honda",
-//     "logo": "https://cdn.worldvectorlogo.com/logos/honda-9.svg"
-//   },
-//   {
-//     "id": 6,
-//     "name": "Ford",
-//     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/3/3e/Ford_logo_flat.svg/1024px-Ford_logo_flat.svg.png"
-//   },
-//   {
-//     "id": 7,
-//     "name": "Hyundai",
-//     "logo": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Hyundai_Motor_Company_logo.svg/1024px-Hyundai_Motor_Company_logo.svg.png"
-//   },
-//   {
-//     "id": 8,
-//     "name": "Mercedes-Benz",
-//     "logo": "https://www.mercedes-benz.com/etc.clientlibs/mcom/clientlibs/google-tag-manager/resources/mercedes-benz-logo.png"
-//   },
-//   {
-//     "id": 9,
-//     "name": "Nissan",
-//     "logo": "https://libs-asia.nissan-cdn.net/etc/designs/nissan/20.07.2.NISSAN-18/common-assets/img/svg/nissan-logo.svg"
-//   },
-//   {
-//     "id": 10,
-//     "name": "Kia",
-//     "logo": "https://www.kia.com.pa/content/kia/images/common/Logo.png"
-//   }
-// ]
-
+/**
+ * Everything on the home page comes from one request (GET /content/home), managed from the
+ * admin dashboard. Hero, brands, promotions, newsletter and CTA keep their built-in copy
+ * as a fallback; product sections only ever show real, buyable products.
+ */
 const Home = () => {
+  const { data, isLoading } = useGetHomeContentQuery();
+
+  const slides: BannerSlide[] | undefined = data?.heroSlides.map((slide) => ({ ...slide, image: slide.imageUrl }));
+  const brands: ShopBrand[] | undefined = data?.brands.length
+    ? data.brands.map((brand) => ({ id: brand.id, slug: brand.slug, name: brand.name, logo: brand.logoUrl ?? "", logoScale: brand.logoScale ?? undefined }))
+    : undefined;
+  const offers: PromotionalOffer[] | undefined = data?.promotions.length
+    ? data.promotions.map((promotion) => ({
+      id: promotion.id,
+      eyebrow: promotion.eyebrow ?? "",
+      title: promotion.title,
+      description: promotion.description ?? "",
+      image: promotion.imageUrl,
+      imageAlt: promotion.imageAlt,
+      buttonLabel: promotion.buttonLabel,
+      href: promotion.href,
+    }))
+    : undefined;
+
   return (
     <div className="home-page bg-background text-foreground">
-      <Banner />
-      <ShopByBrand />
-      <NewArrivals />
-      <PromotionalOffers />
-      <FeaturedCars />
-      <NewsletterDeal />
-      <ExploreCars />
-      <CarCta />
-      {/* <HowItWorks /> */}
-      {/* <WhyChooseUs />
-      <PopularCars />
-      <OurPartners brands={brands} /> */}
+      <Banner slides={slides} />
+      <ShopByBrand brands={brands} />
+      <NewArrivals cars={data?.newArrivals ?? []} loading={isLoading} />
+      <PromotionalOffers offers={offers} />
+      <FeaturedCars cars={data?.featured ?? []} loading={isLoading} />
+      <NewsletterDeal newsletter={data?.newsletter} deal={data?.deal} />
+      <ExploreCars cars={data?.explore ?? []} loading={isLoading} />
+      <CarCta content={data?.cta ?? undefined} />
     </div>
   );
 };
