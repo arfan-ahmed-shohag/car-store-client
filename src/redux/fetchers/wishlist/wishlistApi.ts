@@ -3,7 +3,9 @@ import type { ProductCard, WishlistCar } from "../../../types/api";
 
 /**
  * A signed-in customer's wishlist. Saving and removing update the cached list straight away
- * (and roll back if the request fails), so the heart responds instantly.
+ * (and roll back if the request fails), so the heart responds instantly. Afterwards the list is
+ * reloaded, so a reload that was already running (say, after a sign-in merge) can't bring back
+ * a stale copy.
  */
 export const wishlistApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
@@ -15,6 +17,7 @@ export const wishlistApi = baseApi.injectEndpoints({
     saveToWishlist: builder.mutation<{ productId: string; saved: boolean }, ProductCard>({
       query: (car) => ({ url: `/users/me/wishlist/${encodeURIComponent(car.id)}`, method: "PUT" }),
       transformResponse: unwrap<{ productId: string; saved: boolean }>,
+      invalidatesTags: ["Wishlist"],
       async onQueryStarted(car, { dispatch, queryFulfilled }) {
         const patch = dispatch(wishlistApi.util.updateQueryData("getWishlist", undefined, (list) => {
           if (!list.some((item) => item.id === car.id)) list.unshift({ ...car, savedAt: new Date().toISOString() });
@@ -25,6 +28,7 @@ export const wishlistApi = baseApi.injectEndpoints({
     removeFromWishlist: builder.mutation<{ productId: string; saved: boolean }, string>({
       query: (productId) => ({ url: `/users/me/wishlist/${encodeURIComponent(productId)}`, method: "DELETE" }),
       transformResponse: unwrap<{ productId: string; saved: boolean }>,
+      invalidatesTags: ["Wishlist"],
       async onQueryStarted(productId, { dispatch, queryFulfilled }) {
         const patch = dispatch(wishlistApi.util.updateQueryData("getWishlist", undefined, (list) => list.filter((item) => item.id !== productId)));
         try { await queryFulfilled; } catch { patch.undo(); }
