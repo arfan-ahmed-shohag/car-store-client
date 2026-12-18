@@ -97,12 +97,12 @@ export default function AdminProducts() {
             </label>
           </div>
         </div>
-        {isLoading ? <TableSkeleton lead="media" label="Loading products…" columns={["Product", "Category", "Colours", "Stock", "Price", "Status", { label: "Actions", right: true }]} /> : isError ? (
+        {isLoading ? <TableSkeleton lead="media" label="Loading products…" columns={["Product", "Category", "Colours", "Saved", "Stock", "Price", "Status", { label: "Actions", right: true }]} /> : isError ? (
           <EmptyState title="We couldn't load your products" description="Please try again."><button type="button" className="admin-button admin-button--secondary" onClick={() => refetch()}>Try again</button></EmptyState>
         ) : rows.length ? (
           <div className="admin-table-scroll">
             <table className="admin-table">
-              <thead><tr><th>Product</th><th>Category</th><th>Colours</th><th>Stock</th><th>Price</th><th>Status</th><th className="admin-table__right">Actions</th></tr></thead>
+              <thead><tr><th>Product</th><th>Category</th><th>Colours</th><th title="Customers who saved this car to their wishlist">Saved</th><th>Stock</th><th>Price</th><th>Status</th><th className="admin-table__right">Actions</th></tr></thead>
               <tbody>
                 {rows.map((product) => (
                   <tr key={product.id}>
@@ -114,6 +114,7 @@ export default function AdminProducts() {
                     </td>
                     <td>{product.category}</td>
                     <td>{product.colorCount}</td>
+                    <td>{product.wishlistCount}</td>
                     <td><span className={`admin-stock-count${product.totalStock <= 3 ? " admin-stock-count--low" : ""}`}><span />{product.totalStock === 0 ? "Out of stock" : `${product.totalStock} available`}</span></td>
                     <td className="admin-table__amount">{formatPrice(product.price, currency)}</td>
                     <td><Badge tone={STATUS_TONES[product.status]}>{STATUS_LABELS[product.status]}</Badge>{product.isFeatured && <span className="admin-cell-note">Featured</span>}</td>
