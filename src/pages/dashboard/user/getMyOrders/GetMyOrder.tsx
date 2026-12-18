@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { TableSkeleton } from "../../components/DashboardSkeletons";
 import { Link } from "react-router";
 import { ArrowRight, ArrowUpRight, CreditCard, XCircle } from "lucide-react";
 import { toast } from "sonner";
@@ -7,7 +8,7 @@ import { formatMoney } from "../../../../redux/fetchers/currency/currencySlice";
 import { apiErrorMessage } from "../../../../redux/api/baseApi";
 import type { Order, OrderStatus } from "../../../../types/api";
 import DashboardPagination from "../../components/DashboardPagination";
-import { EmptyState, LoadingState, Modal, OrderStatusBadge, PageHeading, PaymentStatusBadge } from "../../components/DashboardUi";
+import { EmptyState, Modal, OrderStatusBadge, PageHeading, PaymentStatusBadge } from "../../components/DashboardUi";
 import { formatDate } from "../../components/dashboardFormat";
 import { OrderDetails, OrderItemsCell } from "../../components/OrderParts";
 import { usePayForOrder } from "../../components/usePayForOrder";
@@ -57,7 +58,7 @@ const GetMyOrder = () => {
         <div className="admin-tabs" aria-label="Filter by order status">
           {TABS.map((item, index) => <button key={item.label} type="button" aria-pressed={tab === index} onClick={() => { setTab(index); setPage(1); }}>{item.label}</button>)}
         </div>
-        {isLoading ? <LoadingState label="Loading your orders…" /> : isError ? (
+        {isLoading ? <TableSkeleton label="Loading your orders…" columns={["Order", "Cars", "Payment", "Status", { label: "Total", right: true }, { label: "Actions", right: true }]} /> : isError ? (
           <EmptyState title="We couldn't load your orders" description="Please check your connection and try again."><button type="button" className="admin-button admin-button--secondary" onClick={() => refetch()}>Try again</button></EmptyState>
         ) : orders.length === 0 ? (
           <EmptyState title="No orders here yet" description="When you buy a car, you can follow it here."><Link className="admin-button admin-button--primary" to="/products">Find a car</Link></EmptyState>
