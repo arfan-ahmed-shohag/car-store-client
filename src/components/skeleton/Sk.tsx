@@ -12,5 +12,5 @@ type SkProps = {
 
 /** One shimmering placeholder block. */
 export function Sk({ w, h, className = "", style }: SkProps) {
-  return <span aria-hidden="true" className={`sk ${h === undefined ? "sk-line " : ""}${className}`} style={{ width: w, height: h, ...style }} />;
+  return <span aria-hidden="true" className={`sk ${h === undefined && !className.includes("sk-fill") ? "sk-line " : ""}${className}`} style={{ width: w, height: h, ...style }} />;
 }

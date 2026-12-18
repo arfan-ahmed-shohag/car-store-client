@@ -23,13 +23,21 @@
   --sk-base: rgb(255 255 255 / 10%);
   --sk-shine: rgb(255 255 255 / 18%);
 }
-.sk-fill { position: absolute; inset: 0; border-radius: 0; }
+.sk.sk-fill { position: absolute; inset: 0; width: auto; height: auto; margin: 0; border-radius: 0; }
 .sk-line { height: 14px; margin: 5px 0; }
 .sk-circle { flex-shrink: 0; border-radius: 999px; }
 .sk-center { margin-inline: auto; }
 
 @keyframes sk-shimmer { to { background-position: -200% 0; } }
 @media (prefers-reduced-motion: reduce) { .sk { animation: none; } }
+
+/* Image boxes keep their light background in both themes, so use a dark shimmer on them. */
+.arrival-card__media .sk,
+.shop-by-brand__image .sk,
+.deal-of-day .sk {
+  --sk-base: rgb(0 0 0 / 6%);
+  --sk-shine: rgb(0 0 0 / 11%);
+}
 
 /* Card text follows the card's alignment: centred on the home page, left in the catalogue. */
 .arrival-card .sk-card-text { margin-inline: auto; }
