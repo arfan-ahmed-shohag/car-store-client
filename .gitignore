@@ -24,3 +24,8 @@ dist-ssr
 *.sw?
 .vercel
 .env*.local
+
+# Local environment (keep secrets out of git)
+.env
+.env.*
+!.env.example

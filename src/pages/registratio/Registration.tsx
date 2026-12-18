@@ -1,6 +1,10 @@
 import { FieldValues, SubmitHandler, useForm } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
-import { useRegisterMutation } from "../../redux/fetchers/auth/authApi";
+import { useGetAvatarSignatureMutation, useRegisterMutation, useUpdateMeMutation } from "../../redux/fetchers/auth/authApi";
+import { setCredentials, setUserProfile } from "../../redux/fetchers/auth/authSlice";
+import { apiErrorMessage } from "../../redux/api/baseApi";
+import { useAppDispatch } from "../../redux/hooks";
+import { uploadToCloudinary } from "../../utils/cloudinaryUpload";
 import { toast } from "react-toastify";
 import { TbFidgetSpinner } from "react-icons/tb";
 import { ReUsableImageUploder } from "../../utils";
@@ -20,46 +24,48 @@ const Registration = () => {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [registration, { isLoading }] = useRegisterMutation();
+  const [getAvatarSignature] = useGetAvatarSignatureMutation();
+  const [updateMe] = useUpdateMeMutation();
+  const dispatch = useAppDispatch();
   const navigate = useNavigate();
 
   const onSubmit: SubmitHandler<FieldValues> = async (data) => {
-    try {
-      setLoading(true)
-      if (data?.password !== data?.confirmPassword) {
-        toast.error("Password and Confirm Password must match.")
-      }
-      const imageFromData = new FormData()
-
-      imageFromData.append("file", image[0])
-
-      imageFromData.append('upload_preset', "my_preset")
-
-      const imgRes = await fetch('https://api.cloudinary.com/v1_1/dwduymu1l/image/upload', {
-        method: "POST",
-        body: imageFromData
-      })
-      const imageData = await imgRes.json()
-      const photoURL = imageData.secure_url
-
-      data.profileImg = photoURL
-
-
-      const res = await registration(data);
-
-
-
-      if (res?.data?.success) {
-        setLoading(false)
-        toast.success(res?.data?.message);
-        navigate('/login')
-      }
-
-    } catch (err) {
-      setLoading(false)
-      const error = err as { data?: { errorMessage?: string } };
-      toast.error(error?.data?.errorMessage ?? 'Something went wrong');
+    if (data?.password !== data?.confirmPassword) {
+      toast.error("Password and Confirm Password must match.");
+      return;
     }
+    setLoading(true);
+    try {
+      const phoneNumber = String(data.phoneNumber ?? "").replace(/[\s-]/g, "");
+      const session = await registration({
+        firstName: String(data.firstName ?? ""),
+        lastName: String(data.lastName ?? ""),
+        email: String(data.email ?? ""),
+        phoneNumber: phoneNumber || undefined,
+        password: String(data.password ?? ""),
+        confirmPassword: String(data.confirmPassword ?? ""),
+      }).unwrap();
+      // Registration signs the user in, so the avatar can go through the signed upload flow.
+      dispatch(setCredentials(session));
 
+      if (image[0]) {
+        try {
+          const signature = await getAvatarSignature().unwrap();
+          const uploaded = await uploadToCloudinary(image[0], signature);
+          const updated = await updateMe({ avatarUrl: uploaded.url }).unwrap();
+          dispatch(setUserProfile(updated));
+        } catch (uploadError) {
+          toast.warn(uploadError instanceof Error ? uploadError.message : "Your profile picture could not be uploaded. You can add it later.");
+        }
+      }
+
+      toast.success(`Welcome to AutoSphere, ${session.user.firstName}!`);
+      navigate("/", { replace: true });
+    } catch (err) {
+      toast.error(apiErrorMessage(err, "We couldn't create your account. Please try again."));
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (

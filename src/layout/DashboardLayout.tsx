@@ -23,7 +23,10 @@ const MainLayout = () => {
     return () => { document.title = previousTitle; };
   }, [pageTitle, isAdmin]);
 
-  useEffect(() => { setMobileOpen(false); }, [pathname]);
+  useEffect(() => {
+    setMobileOpen(false);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }, [pathname]);
 
   useEffect(() => {
     const desktop = window.matchMedia("(min-width: 1024px)");
