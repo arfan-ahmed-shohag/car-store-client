@@ -126,9 +126,6 @@
 .car-similar__card p > span { font-size: 11px; }
 .car-similar__card > svg { width: 16px; height: 16px; color: var(--details-muted); }
 .car-details__empty { margin: 0; border: 1px solid var(--details-border); border-radius: 8px; padding: 24px; background: var(--details-surface); color: var(--details-muted); font-size: 14px; line-height: 1.75; }
-.car-details__loading { position: fixed; z-index: 40; inset: 0; display: grid; place-items: center; background: var(--details-background); }
-.car-details__loading > svg { width: 40px; height: 40px; color: var(--details-accent); }
-.car-details__loading > p { position: absolute; top: calc(50% + 40px); right: 20px; left: 20px; margin: 0; color: var(--details-muted); font-size: 15px; line-height: 24px; text-align: center; }
 .car-details__state { display: flex; min-height: 420px; flex-direction: column; align-items: center; justify-content: center; gap: 20px; padding: 64px 20px; text-align: center; }
 .car-details__state > svg { width: 40px; height: 40px; color: var(--details-accent); }
 .car-details__state h1 { margin: 0; font-size: 30px; line-height: 1.25; }
