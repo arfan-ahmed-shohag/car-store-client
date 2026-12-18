@@ -8,6 +8,7 @@ import { ArrowRight, CarFront, Eye, EyeOff, LockKeyhole, Mail, ShieldCheck, User
 import { Button } from "../../components/ui/button";
 import { useAppDispatch } from "../../redux/hooks";
 import { setCredentials } from "../../redux/fetchers/auth/authSlice";
+import { setCurrency } from "../../redux/fetchers/currency/currencySlice";
 import { apiErrorMessage } from "../../redux/api/baseApi";
 import "./Login.css";
 import "../passwordReset/PasswordReset.css";
@@ -37,6 +38,7 @@ const Login = () => {
     try {
       const session = await login({ email: String(formData.email ?? ""), password: String(formData.password ?? "") }).unwrap();
       dispatch(setCredentials(session));
+      if (session.user.preferredCurrency) dispatch(setCurrency(session.user.preferredCurrency));
       toast.success(`Welcome back, ${session.user.firstName}!`);
       // Return to where the visitor came from (with its query string, and the "Buy now" item if any).
       const from = location.state?.from;
