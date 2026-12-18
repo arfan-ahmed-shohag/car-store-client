@@ -11,6 +11,8 @@ import Registration from "../pages/registratio/Registration";
 import ProtectedRoute from "../layout/ProtectedRoute";
 import Home from "../pages/home/Home";
 import VerifyOrder from "../pages/verifyOrder/VerifyOrder";
+import Cart from "../pages/cart/Cart";
+import Checkout from "../pages/checkout/Checkout";
 import Contact from "../pages/contact/Contact";
 import About from "../pages/about/About";
 import Faq from "../pages/faq/Faq";
@@ -37,8 +39,24 @@ export const router = createBrowserRouter([
         element: <ViewDetails />,
       },
       {
+        path: "cart",
+        element: <Cart />,
+      },
+      {
+        path: "checkout",
+        element: (
+          <ProtectedRoute>
+            <Checkout />
+          </ProtectedRoute>
+        ),
+      },
+      {
         path: "verify-order",
-        element: <VerifyOrder />,
+        element: (
+          <ProtectedRoute>
+            <VerifyOrder />
+          </ProtectedRoute>
+        ),
       },
       {
         path: "contact",
