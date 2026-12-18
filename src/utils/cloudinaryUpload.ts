@@ -29,7 +29,11 @@ export async function uploadToCloudinary(file: File, signature: UploadSignature)
   const response = await fetch(signature.uploadUrl, { method: "POST", body: form });
   const body = (await response.json().catch(() => ({}))) as { secure_url?: string; public_id?: string; error?: { message?: string } };
   if (!response.ok || !body.secure_url || !body.public_id) {
-    throw new Error(body.error?.message ?? "The image could not be uploaded.");
+    // Cloudinary's own wording (account permissions, request ids) is for developers, not shoppers.
+    if (body.error?.message) console.warn("Cloudinary upload failed:", body.error.message);
+    throw new Error(response.status === 401 || response.status === 403
+      ? "Image uploads are not available right now. Please try again later."
+      : "The image could not be uploaded. Please try again.");
   }
   return { url: body.secure_url, publicId: body.public_id };
 }
