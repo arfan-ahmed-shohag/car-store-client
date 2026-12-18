@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
+import { TableSkeleton } from "../../components/DashboardSkeletons";
 import { useSearchParams } from "react-router";
 import { Check, ChevronRight, ImagePlus, Palette, Pencil, Plus, Settings2, Shapes, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { AdminSelect } from "../../components/AdminControls";
-import { Badge, EmptyState, LoadingState, Modal, PageHeading, SearchField } from "../../components/DashboardUi";
+import { Badge, EmptyState, Modal, PageHeading, SearchField } from "../../components/DashboardUi";
 import { useCreateOptionMutation, useDeleteOptionMutation, useGetAdminOptionsQuery, useGetUploadSignatureMutation, useUpdateOptionMutation } from "../../../../redux/fetchers/admin/adminApi";
 import { apiErrorMessage } from "../../../../redux/api/baseApi";
 import { uploadToCloudinary } from "../../../../utils/cloudinaryUpload";
@@ -117,7 +118,7 @@ export default function ProductSettings() {
             <SearchField value={search} onChange={setSearch} placeholder={`Search ${group.name.toLowerCase()}…`} />
             <label className="admin-select"><span className="sr-only">Option status</span><AdminSelect value={status} onChange={(event) => setStatus(event.target.value)}><option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option></AdminSelect></label>
           </div>
-          {isFetching && !currentData ? <LoadingState /> : isError ? (
+          {isFetching && !currentData ? <TableSkeleton rows={5} label="Loading options…" columns={["Name", ...(group.id === "colors" ? ["Colour code"] : []), ...(group.id === "brands" ? ["Logo"] : []), "Status", "Used by", { label: "Actions", right: true }]} /> : isError ? (
             <EmptyState title="We couldn't load these options" description="Please try again."><button type="button" className="admin-button admin-button--secondary" onClick={() => refetch()}>Try again</button></EmptyState>
           ) : filtered.length ? (
             <div className="admin-table-scroll">
