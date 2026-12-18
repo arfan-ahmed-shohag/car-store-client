@@ -1,9 +1,10 @@
 import MainLayout from "../../layout/DashboardLayout";
+import AdminDemoProvider from "./admin/demo/AdminDemoProvider";
 
 const Dashboard = () => {
     return (
         <div>
-            <MainLayout />
+            <AdminDemoProvider><MainLayout /></AdminDemoProvider>
         </div>
     );
 };
