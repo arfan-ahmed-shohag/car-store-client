@@ -1,0 +1,7 @@
+# Keep account, checkout and admin pages out of search results.
+User-agent: *
+Disallow: /admin
+Disallow: /user
+Disallow: /checkout
+Disallow: /verify-order
+Disallow: /cart

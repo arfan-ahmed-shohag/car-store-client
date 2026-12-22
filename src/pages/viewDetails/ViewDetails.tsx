@@ -23,6 +23,7 @@ import DetailsGallery from "./DetailsGallery";
 import FinanceCalculator from "./FinanceCalculator";
 import { DEFAULT_APR, DEFAULT_DOWN_PERCENT, monthlyPayment, timeLeft } from "./finance";
 import { CarDetailsSkeleton, ReviewsSkeleton, SimilarCarsSkeleton } from "./DetailsSkeletons";
+import { setPageMeta } from "../../lib/pageMeta";
 import "../home/components/CarCollection.css";
 import "./ViewDetails.css";
 
@@ -59,9 +60,11 @@ const ViewDetails = () => {
 
   useEffect(() => {
     if (!product) return;
-    const previousTitle = document.title;
-    document.title = `${product.year} ${product.name} | AutoSphere`;
-    return () => { document.title = previousTitle; };
+    return setPageMeta({
+      title: `${product.year} ${product.name} | AutoSphere`,
+      description: product.description || `${product.year} ${product.name}: ${product.condition}, ${product.transmission}, ${product.fuelType}. See full specs, photos and price at AutoSphere.`,
+      image: product.image ?? undefined,
+    });
   }, [product]);
 
   // Highlights the section tab for the part of the page being read.
