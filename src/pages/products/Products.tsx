@@ -12,6 +12,7 @@ import {
 import { useGetCatalogOptionsQuery, useGetProductsQuery, type ProductSort } from "../../redux/fetchers/products/productApi";
 import { useAppSelector } from "../../redux/hooks";
 import { selectCurrency } from "../../redux/fetchers/currency/currencySlice";
+import { setPageMeta } from "../../lib/pageMeta";
 import "../home/components/CarCollection.css";
 import "./Products.css";
 import "../shared/PageHero.css";
@@ -47,10 +48,11 @@ const Products = () => {
   };
 
   useEffect(() => {
-    const previousTitle = document.title;
-    document.title = "Cars | AutoSphere";
     window.scrollTo({ top: 0, behavior: "auto" });
-    return () => { document.title = previousTitle; };
+    return setPageMeta({
+      title: "Cars | AutoSphere",
+      description: "Browse new and used cars at AutoSphere. Filter by brand, body type, fuel and price, compare models side by side, and buy online.",
+    });
   }, []);
 
   const selectedFilters = (Object.keys(filters) as (keyof CatalogFilters)[]).flatMap((field) => {
