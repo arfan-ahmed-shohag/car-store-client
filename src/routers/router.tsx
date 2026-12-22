@@ -1,4 +1,4 @@
-import { createBrowserRouter } from "react-router";
+import { createBrowserRouter, Navigate } from "react-router";
 import App from "../App";
 import Products from "../pages/products/Products";
 import ViewDetails from "../pages/viewDetails/ViewDetails";
@@ -24,11 +24,14 @@ import PrivacyPolicy from "../pages/privacyPolicy/PrivacyPolicy";
 import TermsAndConditions from "../pages/termsAndConditions/TermsAndConditions";
 import ReturnRefundPolicy from "../pages/returnRefundPolicy/ReturnRefundPolicy";
 import CancellationPolicy from "../pages/cancellationPolicy/CancellationPolicy";
+import NotFound from "../pages/notFound/NotFound";
+import RouteError from "../pages/notFound/RouteError";
 
 export const router = createBrowserRouter([
   {
     path: "/",
     element: <App />,
+    errorElement: <RouteError />,
     children: [
       {
         index: true,
@@ -98,40 +101,50 @@ export const router = createBrowserRouter([
         path: "cancellation-policy",
         element: <CancellationPolicy />,
       },
+      {
+        path: "*",
+        element: <NotFound />,
+      },
     ],
   },
   {
     path: "/login",
+    errorElement: <RouteError />,
     element: <Login />,
   },
   {
     path: "/forgot-password",
+    errorElement: <RouteError />,
     element: <ForgotPassword />,
   },
   {
     path: "/reset-password",
+    errorElement: <RouteError />,
     element: <ResetPassword />,
   },
   {
     path: "/registration",
+    errorElement: <RouteError />,
     element: <Registration />,
   },
   {
     path: "/admin",
     element: (
-      <ProtectedRoute>
+      <ProtectedRoute role="admin">
         <Dashboard />
       </ProtectedRoute>
     ),
-    children: routerGenerator(AdminPath),
+    errorElement: <RouteError />,
+    children: [{ index: true, element: <Navigate to="dashboard" replace /> }, ...routerGenerator(AdminPath)],
   },
   {
     path: "/user",
     element: (
-      <ProtectedRoute>
+      <ProtectedRoute role="user">
         <Dashboard />
       </ProtectedRoute>
     ),
-    children: routerGenerator(userRouterPath),
+    errorElement: <RouteError />,
+    children: [{ index: true, element: <Navigate to="dashboard" replace /> }, ...routerGenerator(userRouterPath)],
   },
 ]);
