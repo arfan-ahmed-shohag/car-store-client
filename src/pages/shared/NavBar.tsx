@@ -127,7 +127,30 @@ const NavBar = () => {
           </div>
         </div>
         <CollapsibleContent id="main-navigation" className="site-header__mobile-nav" asChild>
-          <nav aria-label="Mobile navigation"><div className="site-header__mobile-container">{navigationLinks(true)}</div></nav>
+          <nav aria-label="Mobile navigation">
+            <div className="site-header__mobile-container">
+              {navigationLinks(true)}
+              {/* On phones the header has no room for these, so the menu carries them. */}
+              <div className="site-header__mobile-extra">
+                <div className="site-header__mobile-currency">
+                  <span>Currency</span>
+                  <CurrencyToggle className="site-header__currency site-header__currency--menu" label="Display prices in" />
+                </div>
+                <div className="site-header__mobile-auth">
+                  {userToken ? (
+                    <button type="button" className="site-header__mobile-button" onClick={handleLogout} disabled={loggingOut} aria-busy={loggingOut}>
+                      {loggingOut ? <Loader2 className="site-header__spin" aria-hidden="true" /> : <LogOut aria-hidden="true" />}<span>{loggingOut ? "Logging out\u2026" : "Log out"}</span>
+                    </button>
+                  ) : (
+                    <>
+                      <Link to="/login" className="site-header__mobile-button" onClick={() => setIsVisible(false)}><LogIn aria-hidden="true" /><span>Login</span></Link>
+                      <Link to="/registration" className="site-header__mobile-button site-header__mobile-button--ghost" onClick={() => setIsVisible(false)}><span>Create account</span></Link>
+                    </>
+                  )}
+                </div>
+              </div>
+            </div>
+          </nav>
         </CollapsibleContent>
         <CartDrawer open={isCartOpen} onOpenChange={setIsCartOpen} />
       </header>
