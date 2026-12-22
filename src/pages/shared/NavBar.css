@@ -89,3 +89,23 @@
 /* On small screens the switcher moves to the cart and checkout pages to keep the header usable. */
 @media (max-width: 767px) { .site-header__currency { display: none; } }
 @media (max-width: 639px) { .site-header .site-header__wishlist { display: none; } }
+
+/* Currency and login/logout inside the mobile menu, shown only when the header hides them. */
+.site-header__mobile-extra { display: none; }
+@media (max-width: 767px) {
+  .site-header__mobile-extra { display: grid; gap: 14px; margin-top: 14px; border-top: 1px solid var(--header-border); padding-top: 16px; }
+  .site-header__mobile-currency { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding-inline: 16px; font-size: 14px; font-weight: 500; }
+  .site-header__mobile-auth { display: none; }
+  .site-header__currency.site-header__currency--menu { display: inline-flex; height: 38px; }
+  .site-header__currency--menu button { padding: 0 14px; }
+}
+@media (max-width: 639px) {
+  .site-header .site-header__actions > .site-header__auth { display: none; }
+  .site-header__mobile-auth { display: grid; gap: 10px; }
+  .site-header__mobile-button { display: inline-flex; min-height: 46px; align-items: center; justify-content: center; gap: 8px; border: 1px solid #f57c1f; border-radius: 4px; padding: 0 18px; background: #f57c1f; color: #fff; font-family: inherit; font-size: 14px; font-weight: 500; text-decoration: none; cursor: pointer; transition: background-color 180ms, border-color 180ms; }
+  .site-header__mobile-button:hover { border-color: #df6a12; background: #df6a12; color: #fff; }
+  .site-header__mobile-button:disabled { cursor: progress; opacity: 0.75; }
+  .site-header__mobile-button svg { width: 16px; height: 16px; }
+  .site-header__mobile-button--ghost { border-color: var(--header-border); background: transparent; color: inherit; }
+  .site-header__mobile-button--ghost:hover { border-color: #f57c1f; background: transparent; color: #f57c1f; }
+}
