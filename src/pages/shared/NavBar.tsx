@@ -20,6 +20,7 @@ import "./NavBar.css";
 const menuItems = [
   { label: "Home", path: "/" },
   { label: "Products", path: "/products" },
+  { label: "Track Order", path: "/track-order" },
   { label: "About", path: "/about" },
   { label: "Contact", path: "/contact" },
 ];
