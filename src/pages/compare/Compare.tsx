@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { useCompareProductsQuery } from "../../redux/fetchers/products/productApi";
 import { addToCart, clearCompare, MAX_COMPARE, removeFromCompare, toShoppingItem } from "../../redux/fetchers/shopping/shoppingSlice";
+import { flyToCart, photoNear } from "../../lib/flyToCart";
 import { useCompare } from "../../redux/fetchers/shopping/useCompare";
 import { useWishlist } from "../../redux/fetchers/wishlist/useWishlist";
 import { formatMoney, selectCurrency } from "../../redux/fetchers/currency/currencySlice";
@@ -238,7 +239,7 @@ function CarHeader({ car, currency, onRemove }: { car: ProductDetail; currency: 
       <Link to={`/view-details/${car.slug}`} className="compare-car__name">{car.name}</Link>
       <p className="compare-car__price">{formatMoney(priceOf(car, currency), currency)}</p>
       <div className="compare-car__actions">
-        <button type="button" className="shop-button" disabled={!canBuy} onClick={() => dispatch(addToCart(item))}>
+        <button type="button" className="shop-button" disabled={!canBuy} onClick={(event) => { flyToCart(photoNear(event.currentTarget, ".compare-car"), event.currentTarget); dispatch(addToCart(item)); }}>
           <ShoppingBag aria-hidden="true" />{canBuy ? "Add to cart" : "Sold out"}
         </button>
         <button type="button" className="compare-car__save" aria-pressed={saved} aria-label={`${saved ? "Remove" : "Save"} ${car.name} ${saved ? "from" : "to"} wishlist`} title={saved ? "Saved" : "Save"} data-saved={saved} onClick={() => wishlist.toggle(car, item)}>

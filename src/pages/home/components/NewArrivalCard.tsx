@@ -1,4 +1,4 @@
-import { useRef, useState } from "react";
+import { useRef, useState, type MouseEvent } from "react";
 import { Link } from "react-router";
 import * as Dialog from "@radix-ui/react-dialog";
 import { ArrowLeftRight, Check, ChevronLeft, ChevronRight, Heart, MoreHorizontal, Search, ShoppingBag, X } from "lucide-react";
@@ -7,6 +7,7 @@ import type { ProductCard } from "../../../types/api";
 import { displayVariants } from "../../../utils/productDisplay";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { addToCart, toShoppingItem } from "../../../redux/fetchers/shopping/shoppingSlice";
+import { flyToCart, photoNear } from "../../../lib/flyToCart";
 import { useCompare } from "../../../redux/fetchers/shopping/useCompare";
 import { useWishlist } from "../../../redux/fetchers/wishlist/useWishlist";
 import { formatPrice as formatMoney, selectCurrency } from "../../../redux/fetchers/currency/currencySlice";
@@ -41,11 +42,12 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
     if (mode === "options") setHovered(false);
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (event: MouseEvent<HTMLButtonElement>) => {
     if (!canBuy) {
       toast.error("This colour is sold out", { description: car.name });
       return;
     }
+    flyToCart(photoNear(event.currentTarget, ".arrival-preview, .arrival-card"), event.currentTarget);
     dispatch(addToCart(shoppingItem));
     setPreviewOpen(false);
   };

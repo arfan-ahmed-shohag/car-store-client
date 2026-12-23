@@ -1,8 +1,9 @@
-import { useEffect } from "react";
+import { useEffect, type MouseEvent } from "react";
 import { Link } from "react-router";
 import { ArrowLeftRight, ArrowRight, Heart, ShoppingBag, Trash2 } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { addToCart } from "../../redux/fetchers/shopping/shoppingSlice";
+import { flyToCart, photoNear } from "../../lib/flyToCart";
 import { useCompare } from "../../redux/fetchers/shopping/useCompare";
 import { formatPrice, selectCurrency } from "../../redux/fetchers/currency/currencySlice";
 import { useWishlist, type WishlistEntry } from "../../redux/fetchers/wishlist/useWishlist";
@@ -70,7 +71,8 @@ function WishlistCard({ item, onRemove }: { item: WishlistEntry; onRemove: () =>
   const href = `/view-details/${item.slug}`;
   const discounted = Boolean(item.previousPrice && item.previousPrice[currency] > item.price[currency]);
 
-  const addLine = () => {
+  const addLine = (event: MouseEvent<HTMLButtonElement>) => {
+    flyToCart(photoNear(event.currentTarget, ".wishlist-card"), event.currentTarget);
     dispatch(addToCart(item));
   };
 
