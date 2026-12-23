@@ -2,7 +2,7 @@ import { baseApi, unwrap, unwrapPage } from "../../api/baseApi";
 import { toSearchParams } from "../products/productApi";
 import type {
   AdminCustomer, AdminProduct, CustomerLocation, AdminProductRow, AuthUser, CatalogOption, DashboardOverview, ExchangeRate, OptionGroupKey,
-  Order, OrderStatus, Paged, PaymentStatus, UploadSignature,
+  Order, OrderStatus, Paged, PaymentMethod, PaymentStatus, UploadSignature,
 } from "../../../types/api";
 
 export type ProductStatus = "DRAFT" | "PUBLISHED" | "ARCHIVED";
@@ -131,7 +131,7 @@ export const adminApi = baseApi.injectEndpoints({
     }),
 
     // Orders
-    getAdminOrders: builder.query<Paged<Order>, { page?: number; limit?: number; status?: OrderStatus; paymentStatus?: PaymentStatus; search?: string; country?: string; region?: string }>({
+    getAdminOrders: builder.query<Paged<Order>, { page?: number; limit?: number; status?: OrderStatus; paymentStatus?: PaymentStatus; paymentMethod?: PaymentMethod; search?: string; country?: string; region?: string }>({
       query: (query) => `/admin/orders?${toSearchParams(query).toString()}`,
       transformResponse: unwrapPage<Order>,
       providesTags: ["Orders"],
