@@ -1,5 +1,5 @@
 import { baseApi, unwrap, unwrapPage } from "../../api/baseApi";
-import type { Money, OrderStatus, Paged, Review } from "../../../types/api";
+import type { Money, OrderStatus, Paged, PendingReview, Review } from "../../../types/api";
 
 export interface CustomerDashboard {
   orders: number;
@@ -14,6 +14,12 @@ export const accountApi = baseApi.injectEndpoints({
     getMyDashboard: builder.query<CustomerDashboard, void>({
       query: () => "/users/me/dashboard",
       transformResponse: unwrap<CustomerDashboard>,
+      providesTags: ["Orders", "Reviews"],
+    }),
+    /** Delivered cars still waiting for this customer's review. */
+    getPendingReviews: builder.query<PendingReview[], void>({
+      query: () => "/reviews/pending",
+      transformResponse: unwrap<PendingReview[]>,
       providesTags: ["Orders", "Reviews"],
     }),
     getMyReviews: builder.query<Paged<Review>, { page?: number; limit?: number }>({
@@ -33,4 +39,4 @@ export const accountApi = baseApi.injectEndpoints({
   }),
 });
 
-export const { useGetMyDashboardQuery, useGetMyReviewsQuery, useUpdateMyReviewMutation, useDeleteMyReviewMutation } = accountApi;
+export const { useGetMyDashboardQuery, useGetPendingReviewsQuery, useGetMyReviewsQuery, useUpdateMyReviewMutation, useDeleteMyReviewMutation } = accountApi;

@@ -337,6 +337,24 @@ export interface Coupon {
   createdAt: string;
 }
 
+/** Whether the signed-in customer can review a car: only after it was delivered to them, once. */
+export interface ReviewEligibility {
+  canReview: boolean;
+  reason: "ALREADY_REVIEWED" | "NOT_DELIVERED" | "NOT_PURCHASED" | null;
+  reviewId: string | null;
+}
+
+/** A delivered car the customer hasn't reviewed yet. */
+export interface PendingReview {
+  productId: string;
+  productSlug: string;
+  name: string;
+  variantName: string;
+  image: string | null;
+  orderNumber: string;
+  deliveredAt: string | null;
+}
+
 export interface Review {
   id: string;
   rating: number;
