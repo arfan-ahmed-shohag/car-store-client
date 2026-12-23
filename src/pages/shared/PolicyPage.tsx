@@ -1,4 +1,4 @@
-import { useEffect, type MouseEvent, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router";
 import { ArrowRight, CalendarDays, MessageSquare, type LucideIcon } from "lucide-react";
 import { footerContent } from "./footerData";
@@ -26,14 +26,8 @@ export default function PolicyPage({ pageId, title, heroLines, heroDescription, 
   useEffect(() => {
     const previousTitle = document.title;
     document.title = `${title} | AutoSphere`;
-    if (!window.location.hash) window.scrollTo({ top: 0, behavior: "auto" });
     return () => { document.title = previousTitle; };
   }, [title]);
-
-  const handleNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    window.scrollTo({ top: 0, behavior: "auto" });
-  };
 
   const documentSections: PolicySection[] = [
     ...sections,
@@ -79,7 +73,7 @@ export default function PolicyPage({ pageId, title, heroLines, heroDescription, 
               <MessageSquare aria-hidden="true" />
               <h2>Let's talk it through.</h2>
               <p>Have a question about your order? Our team can help you understand the next step.</p>
-              <Link to="/contact" onClick={handleNavigation}>Contact our team <ArrowRight aria-hidden="true" /></Link>
+              <Link to="/contact">Contact our team <ArrowRight aria-hidden="true" /></Link>
             </div>
           </aside>
 

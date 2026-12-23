@@ -1,4 +1,4 @@
-import { useEffect, useState, type MouseEvent } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { ArrowRight, CarFront, Headphones, PackageCheck, Plus, ShoppingBag } from "lucide-react";
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from "../../components/ui/collapsible";
@@ -86,14 +86,8 @@ export default function Faq() {
   useEffect(() => {
     const previousTitle = document.title;
     document.title = "FAQs | AutoSphere";
-    window.scrollTo({ top: 0, behavior: "auto" });
     return () => { document.title = previousTitle; };
   }, []);
-
-  const handleNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    window.scrollTo({ top: 0, behavior: "auto" });
-  };
 
   return (
     <main className="faq-page">
@@ -144,7 +138,7 @@ export default function Faq() {
                 <span className="faq-support__icon"><Headphones aria-hidden="true" /></span>
                 <h2>Still have a question?</h2>
                 <p>A real conversation can make the next step easier. Our team is here to help.</p>
-                <Link className="faq-page__button" to="/contact" onClick={handleNavigation}>Contact our team <ArrowRight aria-hidden="true" /></Link>
+                <Link className="faq-page__button" to="/contact">Contact our team <ArrowRight aria-hidden="true" /></Link>
                 <a className="faq-support__phone" href={`tel:${footerContent.phone.replace(/^0/, "+880")}`}>{footerContent.phone}</a>
               </div>
             </aside>

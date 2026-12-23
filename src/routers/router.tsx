@@ -10,6 +10,7 @@ import NotFound from "../pages/notFound/NotFound";
 import RouteError from "../pages/notFound/RouteError";
 import RouteFallback from "./RouteFallback";
 import { LazyPage } from "./lazyPage";
+import RootLayout from "./RootLayout";
 
 // Home ships in the main bundle; every other page downloads when it's first needed.
 const loaders = {
@@ -69,42 +70,48 @@ const fullPage = (component: LazyExoticComponent<ComponentType>) => <LazyPage co
 
 export const router = createBrowserRouter([
   {
-    path: "/",
-    element: <App />,
+    element: <RootLayout />,
     errorElement: <RouteError />,
     children: [
-      { index: true, element: <Home /> },
-      { path: "products", element: page(Products) },
-      { path: "view-details/:id", element: page(ViewDetails) },
-      { path: "cart", element: page(Cart) },
-      { path: "wishlist", element: page(Wishlist) },
-      { path: "compare", element: page(Compare) },
-      { path: "checkout", element: <ProtectedRoute>{page(Checkout)}</ProtectedRoute> },
-      { path: "verify-order", element: <ProtectedRoute>{page(VerifyOrder)}</ProtectedRoute> },
-      { path: "contact", element: page(Contact) },
-      { path: "about", element: page(About) },
-      { path: "faq", element: page(Faq) },
-      { path: "privacy-policy", element: page(PrivacyPolicy) },
-      { path: "terms-and-conditions", element: page(TermsAndConditions) },
-      { path: "return-refund-policy", element: page(ReturnRefundPolicy) },
-      { path: "cancellation-policy", element: page(CancellationPolicy) },
-      { path: "*", element: <NotFound /> },
+      {
+        path: "/",
+        element: <App />,
+        errorElement: <RouteError />,
+        children: [
+          { index: true, element: <Home /> },
+          { path: "products", element: page(Products) },
+          { path: "view-details/:id", element: page(ViewDetails) },
+          { path: "cart", element: page(Cart) },
+          { path: "wishlist", element: page(Wishlist) },
+          { path: "compare", element: page(Compare) },
+          { path: "checkout", element: <ProtectedRoute>{page(Checkout)}</ProtectedRoute> },
+          { path: "verify-order", element: <ProtectedRoute>{page(VerifyOrder)}</ProtectedRoute> },
+          { path: "contact", element: page(Contact) },
+          { path: "about", element: page(About) },
+          { path: "faq", element: page(Faq) },
+          { path: "privacy-policy", element: page(PrivacyPolicy) },
+          { path: "terms-and-conditions", element: page(TermsAndConditions) },
+          { path: "return-refund-policy", element: page(ReturnRefundPolicy) },
+          { path: "cancellation-policy", element: page(CancellationPolicy) },
+          { path: "*", element: <NotFound /> },
+        ],
+      },
+      { path: "/login", errorElement: <RouteError />, element: fullPage(Login) },
+      { path: "/forgot-password", errorElement: <RouteError />, element: fullPage(ForgotPassword) },
+      { path: "/reset-password", errorElement: <RouteError />, element: fullPage(ResetPassword) },
+      { path: "/registration", errorElement: <RouteError />, element: fullPage(Registration) },
+      {
+        path: "/admin",
+        element: <ProtectedRoute role="admin">{fullPage(Dashboard)}</ProtectedRoute>,
+        errorElement: <RouteError />,
+        children: [{ index: true, element: <Navigate to="dashboard" replace /> }, ...routerGenerator(AdminPath)],
+      },
+      {
+        path: "/user",
+        element: <ProtectedRoute role="user">{fullPage(Dashboard)}</ProtectedRoute>,
+        errorElement: <RouteError />,
+        children: [{ index: true, element: <Navigate to="dashboard" replace /> }, ...routerGenerator(userRouterPath)],
+      },
     ],
-  },
-  { path: "/login", errorElement: <RouteError />, element: fullPage(Login) },
-  { path: "/forgot-password", errorElement: <RouteError />, element: fullPage(ForgotPassword) },
-  { path: "/reset-password", errorElement: <RouteError />, element: fullPage(ResetPassword) },
-  { path: "/registration", errorElement: <RouteError />, element: fullPage(Registration) },
-  {
-    path: "/admin",
-    element: <ProtectedRoute role="admin">{fullPage(Dashboard)}</ProtectedRoute>,
-    errorElement: <RouteError />,
-    children: [{ index: true, element: <Navigate to="dashboard" replace /> }, ...routerGenerator(AdminPath)],
-  },
-  {
-    path: "/user",
-    element: <ProtectedRoute role="user">{fullPage(Dashboard)}</ProtectedRoute>,
-    errorElement: <RouteError />,
-    children: [{ index: true, element: <Navigate to="dashboard" replace /> }, ...routerGenerator(userRouterPath)],
   },
 ]);
