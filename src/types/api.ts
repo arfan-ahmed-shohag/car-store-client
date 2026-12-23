@@ -237,6 +237,8 @@ export interface HomeContent {
 
 export type OrderStatus = "PENDING" | "PROCESSING" | "SHIPPED" | "DELIVERED" | "CANCELLED";
 export type PaymentStatus = "UNPAID" | "PAID" | "FAILED" | "EXPIRED" | "REFUNDED" | "PARTIALLY_REFUNDED";
+/** STRIPE: paid online at checkout. COD: paid in cash when the car is delivered. */
+export type PaymentMethod = "STRIPE" | "COD";
 
 export interface OrderItem {
   id: string;
@@ -259,8 +261,13 @@ export interface Order {
   status: OrderStatus;
   paymentStatus: PaymentStatus;
   currency: Currency;
+  paymentMethod: PaymentMethod;
+  /** Items only; total = subtotal - discount + deliveryFee. */
   subtotal: number;
+  discount: number;
+  deliveryFee: number;
   total: number;
+  couponCode: string | null;
   amountRefunded: number;
   itemCount: number;
   items: OrderItem[];
@@ -275,6 +282,59 @@ export interface Order {
   deliveredAt: string | null;
   createdAt: string;
   customer?: { id: string; name: string; email: string; phone: string | null };
+}
+
+/** The checkout summary, priced by the server (deal prices, coupon and delivery). */
+export interface OrderQuote {
+  currency: Currency;
+  itemCount: number;
+  subtotal: number;
+  discount: number;
+  deliveryFee: number;
+  total: number;
+  coupon: { code: string; description: string | null; productName: string | null } | null;
+  /** Items total (after the coupon) from which delivery is free; null when it never is. */
+  freeDeliveryOver: number | null;
+  /** Whether each method can take this order (online payment has a per-order limit). */
+  paymentMethods: Record<PaymentMethod, boolean>;
+}
+
+export interface CheckoutOptions {
+  deliveryFee: Record<Currency, number>;
+  freeDeliveryOver: Record<Currency, number | null>;
+  paymentMethods: Record<PaymentMethod, boolean>;
+  onlinePaymentLimit: number;
+}
+
+export interface CheckoutSettings {
+  deliveryFeeUsd: number;
+  deliveryFeeBdt: number;
+  freeDeliveryOverUsd: number | null;
+  freeDeliveryOverBdt: number | null;
+  codEnabled: boolean;
+}
+
+export type CouponType = "PERCENT" | "FIXED";
+export type CouponState = "ACTIVE" | "SCHEDULED" | "EXPIRED" | "USED_UP" | "INACTIVE";
+
+export interface Coupon {
+  id: string;
+  code: string;
+  description: string | null;
+  type: CouponType;
+  percentOff: number | null;
+  amountOff: Record<Currency, number | null> | null;
+  maxDiscount: Record<Currency, number | null> | null;
+  minOrder: Record<Currency, number | null> | null;
+  product: { id: string; name: string; slug: string } | null;
+  startsAt: string;
+  endsAt: string;
+  usageLimit: number | null;
+  usedCount: number;
+  perUserLimit: number | null;
+  active: boolean;
+  state: CouponState;
+  createdAt: string;
 }
 
 export interface Review {

@@ -6,6 +6,7 @@ import { useCancelMyOrderMutation, useGetCheckoutResultQuery, useGetOrderQuery, 
 import { formatMoney } from "../../redux/fetchers/currency/currencySlice";
 import { apiErrorMessage } from "../../redux/api/baseApi";
 import type { Order } from "../../types/api";
+import { chargeRows } from "../../utils/orderCharges";
 import "../checkout/Checkout.css";
 
 const SESSION_RE = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
@@ -102,10 +103,23 @@ function OrderResult({ order, cameBackFromStripe, checking }: { order: Order; ca
     }
   };
 
+  const cash = order.paymentMethod === "COD";
   let icon = <Clock aria-hidden="true" />;
   let title = "Your order is waiting for payment";
   let text = order.expiresAt ? `We're holding your cars until ${new Date(order.expiresAt).toLocaleString()}.` : "";
-  if (paid) {
+  if (cash && order.status === "CANCELLED") {
+    icon = <XCircle aria-hidden="true" />;
+    title = "This order was cancelled";
+    text = "Nothing was charged and the cars were released. You can place a new order any time.";
+  } else if (cash && order.status === "DELIVERED") {
+    icon = <CheckCircle2 aria-hidden="true" />;
+    title = "Delivered and paid";
+    text = "Enjoy your new car! You can leave a review from your account.";
+  } else if (cash) {
+    icon = <CheckCircle2 aria-hidden="true" />;
+    title = "Thank you! Your order is confirmed";
+    text = `You'll pay ${formatMoney(order.total, order.currency)} in cash when the car is delivered. Our team will contact you to arrange delivery.`;
+  } else if (paid) {
     icon = <CheckCircle2 aria-hidden="true" />;
     title = "Thank you! Your payment was successful";
     text = "We've received your payment and our team will contact you about delivery.";
@@ -142,7 +156,10 @@ function OrderResult({ order, cameBackFromStripe, checking }: { order: Order; ca
             {order.items.map((item) => (
               <div key={item.id}><dt>{item.name}{item.variantName ? ` · ${item.variantName}` : ""} × {item.quantity}</dt><dd>{formatMoney(item.lineTotal, order.currency)}</dd></div>
             ))}
-            <div className="shop-summary__total"><dt>Total</dt><dd>{formatMoney(order.total, order.currency)}</dd></div>
+            {chargeRows(order).map((row) => (
+              <div key={row.key} className={row.key === "discount" ? "shop-summary__discount" : undefined}><dt>{row.label}</dt><dd>{row.value}</dd></div>
+            ))}
+            <div className="shop-summary__total"><dt>{cash && order.paymentStatus === "UNPAID" ? "To pay on delivery" : "Total"}</dt><dd>{formatMoney(order.total, order.currency)}</dd></div>
           </dl>
           <div className="shop-empty__actions">
             {order.canPay && !checking && (

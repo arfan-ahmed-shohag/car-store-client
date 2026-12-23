@@ -71,7 +71,7 @@ const GetMyOrder = () => {
                   <tr key={order.id}>
                     <td><button type="button" className="admin-order-link" onClick={() => setSelected(order)}>{order.number}</button><span className="admin-cell-note">{formatDate(order.createdAt)}</span></td>
                     <td><OrderItemsCell order={order} /></td>
-                    <td><PaymentStatusBadge status={order.paymentStatus} /></td>
+                    <td><PaymentStatusBadge status={order.paymentStatus} />{order.paymentMethod === "COD" && <span className="admin-cell-note">Cash on delivery</span>}</td>
                     <td><OrderStatusBadge status={order.status} /></td>
                     <td className="admin-table__right admin-table__amount">{formatMoney(order.total, order.currency)}</td>
                     <td><div className="admin-table__actions">{actionsFor(order)}<button type="button" className="admin-icon-button" aria-label={`View order ${order.number}`} onClick={() => setSelected(order)}><ArrowUpRight aria-hidden="true" /></button></div></td>

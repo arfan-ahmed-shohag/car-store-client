@@ -9,6 +9,8 @@ const AdminOrders = lazy(() => import("../pages/dashboard/admin/orders/AdminOrde
 const AdminCustomers = lazy(() => import("../pages/dashboard/admin/customers/AdminCustomers"));
 const ProductSettings = lazy(() => import("../pages/dashboard/admin/settings/ProductSettings"));
 const StorefrontContent = lazy(() => import("../pages/dashboard/admin/storefront/StorefrontContent"));
+const AdminCoupons = lazy(() => import("../pages/dashboard/admin/coupons/AdminCoupons"));
+const AdminCheckoutSettings = lazy(() => import("../pages/dashboard/admin/checkout/AdminCheckoutSettings"));
 const AdminProfile = lazy(() => import("../pages/dashboard/admin/account/AdminAccount").then((module) => ({ default: module.AdminProfile })));
 const AdminCreateAccount = lazy(() => import("../pages/dashboard/admin/account/AdminAccount").then((module) => ({ default: module.AdminCreateAccount })));
 
@@ -29,4 +31,6 @@ export const AdminPath = [
   { name: "Update Product", path: "update-product/:id", element: page(AdminProductEditor) },
   { name: "Product Settings", path: "product-settings", element: page(ProductSettings) },
   { name: "Storefront", path: "storefront", element: page(StorefrontContent) },
+  { name: "Coupons", path: "coupons", element: page(AdminCoupons) },
+  { name: "Delivery & payment", path: "checkout-settings", element: page(AdminCheckoutSettings) },
 ];

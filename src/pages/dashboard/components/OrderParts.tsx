@@ -3,6 +3,7 @@ import { Link } from "react-router";
 import { formatMoney } from "../../../redux/fetchers/currency/currencySlice";
 import { formatAddress } from "../../../components/address/addressFormat";
 import type { Order } from "../../../types/api";
+import { chargeRows, PAYMENT_METHOD_LABEL } from "../../../utils/orderCharges";
 import { OrderStatusBadge, PaymentStatusBadge } from "./DashboardUi";
 import { formatDate } from "./dashboardFormat";
 
@@ -34,7 +35,9 @@ export function OrderDetails({ order, actions }: { order: Order; actions?: React
         </div>
       ))}
       <dl className="admin-detail-list">
-        <div><dt>Total</dt><dd>{formatMoney(order.total, order.currency)}</dd></div>
+        {chargeRows(order).map((row) => <div key={row.key}><dt>{row.label}</dt><dd>{row.value}</dd></div>)}
+        <div><dt>Total</dt><dd><strong>{formatMoney(order.total, order.currency)}</strong></dd></div>
+        <div><dt>Payment</dt><dd>{PAYMENT_METHOD_LABEL[order.paymentMethod]}{order.paymentMethod === "COD" && order.paymentStatus === "UNPAID" && order.status !== "CANCELLED" ? " · due on delivery" : ""}</dd></div>
         {order.amountRefunded > 0 && <div><dt>Refunded</dt><dd>{formatMoney(order.amountRefunded, order.currency)}</dd></div>}
         {order.paidAt && <div><dt>Paid on</dt><dd>{formatDate(order.paidAt)}</dd></div>}
         {order.canPay && (order.status === "CANCELLED"
