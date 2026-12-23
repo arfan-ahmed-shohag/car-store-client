@@ -1,9 +1,15 @@
 import { baseApi, unwrap, unwrapPage } from "../../api/baseApi";
-import type { Currency, LocationInput, Order, OrderStatus, Paged } from "../../../types/api";
+import type { CheckoutOptions, Currency, LocationInput, Order, OrderQuote, OrderStatus, Paged, PaymentMethod } from "../../../types/api";
 
-export interface CreateOrderInput {
+/** What the server prices: the client never sends an amount. */
+export interface QuoteInput {
   items: { variantId: string; quantity: number }[];
   currency: Currency;
+  couponCode?: string;
+  paymentMethod?: PaymentMethod;
+}
+
+export interface CreateOrderInput extends QuoteInput {
   /** A saved address, or a new one (optionally saved to the address book). */
   shipping: { addressId: string } | (LocationInput & { name: string; phone: string; line1: string; line2?: string; saveAddress?: boolean });
   notes?: string;
@@ -11,6 +17,17 @@ export interface CreateOrderInput {
 
 export const ordersApi = baseApi.injectEndpoints({
   endpoints: (builder) => ({
+    /** Delivery fee and payment methods offered at checkout. */
+    getCheckoutOptions: builder.query<CheckoutOptions, void>({
+      query: () => "/checkout/options",
+      transformResponse: unwrap<CheckoutOptions>,
+      providesTags: ["Checkout"],
+    }),
+    /** The checkout summary (subtotal, coupon, delivery, total), priced exactly as the order will be. */
+    quoteOrder: builder.mutation<OrderQuote, QuoteInput>({
+      query: (body) => ({ url: "/orders/quote", method: "POST", body }),
+      transformResponse: unwrap<OrderQuote>,
+    }),
     /**
      * The Idempotency-Key makes a retried or double-clicked checkout return the same order
      * instead of creating (and charging for) a second one.
@@ -51,6 +68,8 @@ export const ordersApi = baseApi.injectEndpoints({
 });
 
 export const {
+  useGetCheckoutOptionsQuery,
+  useQuoteOrderMutation,
   usePlaceOrderMutation,
   useGetMyOrdersQuery,
   useGetOrderQuery,
