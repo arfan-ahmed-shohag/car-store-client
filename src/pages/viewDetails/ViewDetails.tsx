@@ -56,7 +56,6 @@ const ViewDetails = () => {
 
   useEffect(() => {
     setQuantity(1);
-    window.scrollTo({ top: 0, behavior: "auto" });
   }, [id]);
 
   useEffect(() => {
@@ -140,7 +139,7 @@ const ViewDetails = () => {
   const selectColor = (colorSlug: string) => {
     const next = new URLSearchParams(searchParams);
     next.set("color", colorSlug);
-    setSearchParams(next, { replace: true });
+    setSearchParams(next, { replace: true, preventScrollReset: true });
     setQuantity(1);
   };
   const changeQuantity = (next: number) => setQuantity(Math.max(1, Math.min(maxQuantity, next)));

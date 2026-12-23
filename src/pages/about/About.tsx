@@ -1,4 +1,4 @@
-import { useEffect, type MouseEvent } from "react";
+import { useEffect } from "react";
 import { Link } from "react-router";
 import { ArrowRight, CarFront, Check, ClipboardList, MessagesSquare } from "lucide-react";
 import "./About.css";
@@ -38,14 +38,8 @@ export default function About() {
   useEffect(() => {
     const previousTitle = document.title;
     document.title = "About AutoSphere";
-    window.scrollTo({ top: 0, behavior: "auto" });
     return () => { document.title = previousTitle; };
   }, []);
-
-  const handleNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    window.scrollTo({ top: 0, behavior: "auto" });
-  };
 
   return (
     <main className="about-page">
@@ -69,7 +63,7 @@ export default function About() {
             <ul className="about-story__priorities">
               {priorities.map((priority) => <li key={priority}><Check aria-hidden="true" /><span>{priority}</span></li>)}
             </ul>
-            <Link className="about-page__button" to="/products" onClick={handleNavigation}>Explore our cars <ArrowRight aria-hidden="true" /></Link>
+            <Link className="about-page__button" to="/products">Explore our cars <ArrowRight aria-hidden="true" /></Link>
           </div>
           <figure className="about-story__visual">
             <img src="/images/promotions/bmw-city.webp" alt="Silver BMW driving along a palm-lined road" loading="lazy" decoding="async" />
@@ -104,7 +98,7 @@ export default function About() {
               <p className="about-page__eyebrow">A simpler start</p>
               <h2 id="about-approach-title">The road to your next car starts here.</h2>
               <p>Take it one step at a time. Explore what’s available, understand the details and start a conversation.</p>
-              <Link className="about-approach__link" to="/products" onClick={handleNavigation}>Browse the collection <ArrowRight aria-hidden="true" /></Link>
+              <Link className="about-approach__link" to="/products">Browse the collection <ArrowRight aria-hidden="true" /></Link>
             </div>
             <ol className="about-approach__steps">
               {steps.map((step, index) => <li key={step.title}><span className="about-approach__number" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span><div><h3>{step.title}</h3><p>{step.description}</p></div></li>)}
@@ -119,7 +113,7 @@ export default function About() {
         <div className="about-page__container about-cta__container">
           <h2 id="about-cta-title">Let’s find your next car together.</h2>
           <p>Buying your first car or planning an upgrade? Share your budget, driving needs and preferences with our team, and let’s explore what fits your next chapter.</p>
-          <Link className="about-page__button about-cta__button" to="/contact" onClick={handleNavigation}>Contact us</Link>
+          <Link className="about-page__button about-cta__button" to="/contact">Contact us</Link>
         </div>
       </section>
     </main>

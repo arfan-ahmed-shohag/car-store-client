@@ -1,4 +1,4 @@
-import { useEffect, type MouseEvent, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router";
 import { ArrowRight, CalendarDays, FileText, MessageSquare } from "lucide-react";
 import { footerContent } from "../shared/footerData";
@@ -136,14 +136,8 @@ export default function TermsAndConditions() {
   useEffect(() => {
     const previousTitle = document.title;
     document.title = "Terms & Conditions | AutoSphere";
-    if (!window.location.hash) window.scrollTo({ top: 0, behavior: "auto" });
     return () => { document.title = previousTitle; };
   }, []);
-
-  const handleNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    window.scrollTo({ top: 0, behavior: "auto" });
-  };
 
   return (
     <main className="terms-page">
@@ -172,7 +166,7 @@ export default function TermsAndConditions() {
               <MessageSquare aria-hidden="true" />
               <h2>A question before you decide?</h2>
               <p>Talk through the details with our team and make your next step a clear one.</p>
-              <Link to="/contact" onClick={handleNavigation}>Contact our team <ArrowRight aria-hidden="true" /></Link>
+              <Link to="/contact">Contact our team <ArrowRight aria-hidden="true" /></Link>
             </div>
           </aside>
 

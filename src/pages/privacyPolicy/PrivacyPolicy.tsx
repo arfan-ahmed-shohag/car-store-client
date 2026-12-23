@@ -1,4 +1,4 @@
-import { useEffect, type MouseEvent, type ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
 import { Link } from "react-router";
 import { ArrowRight, ArrowUpRight, CalendarDays, Mail, ShieldCheck } from "lucide-react";
 import { footerContent } from "../shared/footerData";
@@ -119,14 +119,8 @@ export default function PrivacyPolicy() {
   useEffect(() => {
     const previousTitle = document.title;
     document.title = "Privacy Policy | AutoSphere";
-    if (!window.location.hash) window.scrollTo({ top: 0, behavior: "auto" });
     return () => { document.title = previousTitle; };
   }, []);
-
-  const handleNavigation = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (event.button !== 0 || event.metaKey || event.ctrlKey || event.altKey || event.shiftKey) return;
-    window.scrollTo({ top: 0, behavior: "auto" });
-  };
 
   return (
     <main className="privacy-page">
@@ -155,7 +149,7 @@ export default function PrivacyPolicy() {
               <Mail aria-hidden="true" />
               <h2>Let's talk about privacy.</h2>
               <p>Have a question about your information? Our team can help you find the next step.</p>
-              <Link to="/contact" onClick={handleNavigation}>Contact our team <ArrowRight aria-hidden="true" /></Link>
+              <Link to="/contact">Contact our team <ArrowRight aria-hidden="true" /></Link>
             </div>
           </aside>
 
