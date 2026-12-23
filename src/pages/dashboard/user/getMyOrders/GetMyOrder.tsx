@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { TableSkeleton } from "../../components/DashboardSkeletons";
 import { Link } from "react-router";
-import { ArrowRight, ArrowUpRight, CreditCard, FileDown, XCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, CreditCard, FileDown, MapPin, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useCancelMyOrderMutation, useGetMyOrdersQuery } from "../../../../redux/fetchers/orders/orderApi";
 import { formatMoney } from "../../../../redux/fetchers/currency/currencySlice";
@@ -46,6 +46,7 @@ const GetMyOrder = () => {
   const actionsFor = (order: Order) => (
     <>
       {order.canPay && <button type="button" className="admin-button admin-button--primary" onClick={() => pay(order)} disabled={payingId === order.id}><CreditCard aria-hidden="true" />Pay now</button>}
+      {(order.status === "PROCESSING" || order.status === "SHIPPED") && <Link className="admin-button admin-button--secondary" to={`/track-order?order=${encodeURIComponent(order.number)}`}><MapPin aria-hidden="true" />Track</Link>}
       {order.hasInvoice && <button type="button" className="admin-button admin-button--secondary" onClick={() => download(order)} disabled={downloadingId === order.id} aria-label={`Download the invoice for order ${order.number}`}><FileDown aria-hidden="true" />Invoice</button>}
       {order.canCancel && <button type="button" className="admin-button admin-button--secondary" onClick={() => setConfirmCancel(order)}><XCircle aria-hidden="true" />Cancel</button>}
     </>
