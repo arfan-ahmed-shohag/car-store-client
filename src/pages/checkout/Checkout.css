@@ -93,6 +93,29 @@
 .shop-address small { color: var(--shop-muted); font-size: 13px; overflow-wrap: anywhere; }
 .shop-check { display: flex; align-items: center; gap: 8px; font-size: 14px; cursor: pointer; }
 
+/* Payment method and coupon */
+.shop-panel__heading--inner { border-top: 1px solid var(--shop-border); }
+.shop-payment.is-selected svg { color: var(--shop-accent); }
+.shop-payment.is-disabled { cursor: not-allowed; opacity: 0.55; }
+.shop-coupon { margin-bottom: 18px; }
+.shop-coupon__form { display: flex; gap: 8px; }
+.shop-coupon__form input { min-width: 0; flex: 1; border: 1px solid var(--shop-border); border-radius: 4px; padding: 10px 12px; background: var(--shop-input); color: var(--shop-text); font: inherit; font-size: 14px; letter-spacing: 0.04em; text-transform: uppercase; }
+.shop-coupon__form input::placeholder { letter-spacing: 0; text-transform: none; }
+.shop-coupon__form input[aria-invalid="true"] { border-color: #dc2626; }
+.shop-coupon__form .shop-button { width: auto; min-height: 42px; margin-top: 0; padding: 8px 18px; }
+.shop-coupon__applied { display: flex; align-items: center; gap: 10px; border: 1px dashed rgb(22 163 74 / 55%); border-radius: 6px; padding: 10px 12px; background: rgb(22 163 74 / 8%); }
+.shop-coupon__applied > svg { width: 18px; height: 18px; flex-shrink: 0; color: #16a34a; }
+.shop-coupon__applied span { display: grid; min-width: 0; flex: 1; }
+.shop-coupon__applied strong { font-size: 14px; letter-spacing: 0.04em; }
+.shop-coupon__applied small { overflow: hidden; color: var(--shop-muted); font-size: 12px; text-overflow: ellipsis; white-space: nowrap; }
+.shop-coupon__applied button { display: inline-flex; width: 30px; height: 30px; align-items: center; justify-content: center; border-radius: 4px; color: var(--shop-muted); }
+.shop-coupon__applied button:hover { background: rgb(220 38 38 / 10%); color: #dc2626; }
+.shop-coupon__applied button svg { width: 16px; height: 16px; }
+.shop-coupon__error { margin: 8px 0 0; color: #dc2626; font-size: 13px; line-height: 1.5; }
+.shop-summary__rows .shop-summary__discount dd { color: #16a34a; }
+.shop-summary__hint { display: flex; align-items: center; gap: 6px; margin: -4px 0 0; color: var(--shop-muted); font-size: 12px; }
+.shop-summary__hint svg { width: 14px; height: 14px; color: var(--shop-accent); }
+
 .shop-currency { display: inline-flex; overflow: hidden; border: 1px solid var(--shop-border); border-radius: 999px; }
 .shop-currency button { padding: 4px 12px; color: var(--shop-muted); font-size: 12px; font-weight: 500; }
 .shop-currency button[aria-pressed="true"] { background: var(--shop-brand); color: #fff; }
