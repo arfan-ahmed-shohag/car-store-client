@@ -1,0 +1,17 @@
+# Keep the build context small and secrets out of the image.
+node_modules
+dist
+dist-ssr
+output
+*.log
+*.local
+.env
+.env.*
+.git
+.gitignore
+.vscode
+.idea
+.vercel
+test.js
+Dockerfile
+.dockerignore
