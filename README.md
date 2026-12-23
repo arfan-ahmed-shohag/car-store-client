@@ -147,3 +147,21 @@ The project will be available at [**http://localhost:5173/**](http://localhost:5
     
 
 💡 _Enjoy seamless car shopping with AutoSphere!_ 🚗💨
+
+Docker and Render
+-----------------
+
+The image builds the site with Vite and serves it with nginx. Vite writes the `VITE_*` values into the JavaScript **at build time**, so pass them as build arguments:
+
+```bash
+docker build --build-arg VITE_API_URL=https://autosphere-api.onrender.com/api/v1 -t autosphere-web .
+docker run -p 8080:8080 autosphere-web      # http://localhost:8080
+```
+
+nginx listens on `$PORT` (default 8080). Unknown paths return `index.html`, so the app's own routes work. Hashed `/assets` files are cached for a year and the page itself is never cached. `/healthz` is the health check.
+
+To deploy on Render, create a **Web Service** from this repo with **Runtime: Docker**:
+
+- **Health check path:** `/healthz`.
+- **Environment variables:** add `VITE_API_URL` (and the optional `VITE_DEMO_*`). Render passes service environment variables to the Docker build as build arguments.
+- **After changing a `VITE_*` value,** trigger a new deploy: the value only takes effect when the site is rebuilt.
