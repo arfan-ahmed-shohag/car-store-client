@@ -17,11 +17,14 @@ import { setCartDrawerOpen } from "../../redux/fetchers/shopping/shoppingSlice";
 import { useAppDispatch } from "../../redux/hooks";
 import "./NavBar.css";
 
-const menuItems = [
+type MenuItem = { label: string; path: string; /** Left out of the top bar on small laptops; still in the footer and the mobile menu. */ secondary?: boolean };
+
+const menuItems: MenuItem[] = [
   { label: "Home", path: "/" },
   { label: "Products", path: "/products" },
-  { label: "About", path: "/about" },
-  { label: "Contact", path: "/contact" },
+  { label: "Track Order", path: "/track-order" },
+  { label: "About", path: "/about", secondary: true },
+  { label: "Contact", path: "/contact", secondary: true },
 ];
 
 const NavBar = () => {
@@ -38,7 +41,7 @@ const NavBar = () => {
   const wishlistCount = useWishlist().items.length;
 
   useEffect(() => {
-    const desktop = window.matchMedia("(min-width: 1024px)");
+    const desktop = window.matchMedia("(min-width: 1280px)");
     const closeOnDesktop = () => { if (desktop.matches) setIsVisible(false); };
     desktop.addEventListener("change", closeOnDesktop);
     return () => desktop.removeEventListener("change", closeOnDesktop);
@@ -73,7 +76,7 @@ const NavBar = () => {
     isActive && "site-header__link--active",
   );
 
-  const navigationItems = userToken
+  const navigationItems: MenuItem[] = userToken
     ? [...menuItems, { label: "Dashboard", path: `/${userInfo?.role}/dashboard` }]
     : menuItems;
 
@@ -81,7 +84,7 @@ const NavBar = () => {
   const navigationLinks = (mobile = false) => (
     <ul className="site-header__links">
       {(mobile ? [...navigationItems, { label: wishlistCount ? `Wishlist (${wishlistCount})` : "Wishlist", path: "/wishlist" }] : navigationItems).map((item) => (
-        <li key={item.path}>
+        <li key={item.path} className={item.secondary ? "site-header__item--secondary" : undefined}>
           <NavLink to={item.path} end={item.path === "/"} className={linkClassName} onClick={() => setIsVisible(false)}>
             {item.label}
           </NavLink>

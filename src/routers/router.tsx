@@ -21,6 +21,7 @@ const loaders = {
   compare: () => import("../pages/compare/Compare"),
   checkout: () => import("../pages/checkout/Checkout"),
   verifyOrder: () => import("../pages/verifyOrder/VerifyOrder"),
+  trackOrder: () => import("../pages/orderTracking/TrackOrder"),
   contact: () => import("../pages/contact/Contact"),
   about: () => import("../pages/about/About"),
   faq: () => import("../pages/faq/Faq"),
@@ -42,6 +43,7 @@ const Wishlist = lazy(loaders.wishlist);
 const Compare = lazy(loaders.compare);
 const Checkout = lazy(loaders.checkout);
 const VerifyOrder = lazy(loaders.verifyOrder);
+const TrackOrder = lazy(loaders.trackOrder);
 const Contact = lazy(loaders.contact);
 const About = lazy(loaders.about);
 const Faq = lazy(loaders.faq);
@@ -86,6 +88,7 @@ export const router = createBrowserRouter([
           { path: "compare", element: page(Compare) },
           { path: "checkout", element: <ProtectedRoute>{page(Checkout)}</ProtectedRoute> },
           { path: "verify-order", element: <ProtectedRoute>{page(VerifyOrder)}</ProtectedRoute> },
+          { path: "track-order", element: page(TrackOrder) },
           { path: "contact", element: page(Contact) },
           { path: "about", element: page(About) },
           { path: "faq", element: page(Faq) },

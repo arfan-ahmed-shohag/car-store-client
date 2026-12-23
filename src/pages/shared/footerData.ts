@@ -35,6 +35,7 @@ export const footerNavigation = [
     links: [
       { label: "My Account", href: "/user/profile" },
       { label: "My Orders", href: "/user/order" },
+      { label: "Track Your Order", href: "/track-order" },
       { label: "Create an Account", href: "/registration" },
       { label: "FAQs", href: "/faq" },
       { label: "Offers & Deals", href: "/#daily-deal-title" },
