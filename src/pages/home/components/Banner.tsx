@@ -96,7 +96,10 @@ export function Banner({ slides: providedSlides }: { slides?: BannerSlide[] }) {
               src={slide.image}
               alt={slide.imageAlt}
               className="hero-slide__image"
-              decoding="async"
+              // The first slide is what visitors see first: download it before anything else.
+              // (Lowercase HTML attribute: React 18 doesn't know the camel-case prop yet.)
+              {...{ fetchpriority: index === 0 ? "high" : "low" }}
+              decoding={index === 0 ? "sync" : "async"}
               draggable={false}
             />
             <div className="hero-slide__overlay" aria-hidden="true" />
