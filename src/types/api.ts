@@ -276,12 +276,35 @@ export interface Order {
   checkoutUrl: string | null;
   canPay: boolean;
   canCancel: boolean;
+  /** A PDF invoice can be downloaded (paid online, or placed for cash on delivery). */
+  hasInvoice: boolean;
   expiresAt: string | null;
   paidAt: string | null;
+  shippedAt: string | null;
   cancelledAt: string | null;
   deliveredAt: string | null;
   createdAt: string;
   customer?: { id: string; name: string; email: string; phone: string | null };
+}
+
+/** What public order tracking shows: progress and items, not the address or payment details. */
+export interface TrackedOrder {
+  number: string;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  paymentMethod: PaymentMethod;
+  currency: Currency;
+  total: number;
+  itemCount: number;
+  /** Area, city and region the order is going to. */
+  destination: string;
+  expiresAt: string | null;
+  createdAt: string;
+  paidAt: string | null;
+  shippedAt: string | null;
+  deliveredAt: string | null;
+  cancelledAt: string | null;
+  items: { name: string; variantName: string; color: string | null; image: string | null; quantity: number; productSlug: string }[];
 }
 
 /** The checkout summary, priced by the server (deal prices, coupon and delivery). */
