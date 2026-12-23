@@ -280,6 +280,27 @@
 .admin-product-form__side { display: grid; min-width: 0; gap: 24px; }
 .admin-form-panel__body { display: grid; gap: 20px; border-top: 1px solid var(--dashboard-border); padding: 24px; }
 .admin-field-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; }
+.admin-field-grid--3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+/* Coupon form: grouped choices with a segmented control */
+.admin-choice { display: grid; gap: 14px; min-width: 0; margin: 0; border: 1px solid var(--dashboard-border); border-radius: 7px; padding: 14px 16px 16px; }
+.admin-choice legend { padding: 0 6px; color: var(--dashboard-text); font-size: 12px; font-weight: 500; }
+.admin-segmented { display: inline-flex; width: fit-content; border: 1px solid var(--dashboard-border); border-radius: 6px; padding: 3px; background: var(--dashboard-background); }
+.admin-segmented label { position: relative; cursor: pointer; }
+.admin-segmented input { position: absolute; opacity: 0; pointer-events: none; }
+.admin-segmented span { display: inline-flex; min-height: 32px; align-items: center; border-radius: 4px; padding: 0 14px; color: var(--dashboard-muted); font-size: 12px; transition: background-color 160ms, color 160ms; }
+.admin-segmented input:checked + span { background: #f57c1f; color: #fff; }
+.admin-segmented input:focus-visible + span { outline: 2px solid #f57c1f; outline-offset: 2px; }
+.admin-input-action { display: flex; gap: 8px; }
+.admin-input-action input { flex: 1; text-transform: uppercase; letter-spacing: 0.04em; }
+.admin-input-action .admin-icon-button { width: 44px; height: 44px; flex-shrink: 0; }
+.admin-checkout-settings { display: grid; max-width: 820px; gap: 24px; }
+.admin-checkout-settings__actions { display: flex; justify-content: flex-end; }
+.admin-toggle-row { display: flex; align-items: flex-start; justify-content: space-between; gap: 24px; }
+.admin-toggle-row strong { font-size: 14px; font-weight: 500; }
+.admin-toggle-row p { margin: 4px 0 0; color: var(--dashboard-muted); font-size: 12px; line-height: 1.7; }
+.admin-toggle-row .admin-switch { margin-top: 2px; }
+.admin-coupon-code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; letter-spacing: 0.04em; }
+@media (max-width: 600px) { .admin-field-grid--3 { grid-template-columns: minmax(0, 1fr); } }
 .admin-upload { display: flex; min-height: 160px; flex-direction: column; align-items: center; justify-content: center; gap: 8px; border: 1px dashed #d7c4b1; border-radius: 6px; padding: 24px; background: rgb(245 124 31 / 2%); text-align: center; transition: background-color 180ms; }
 .admin-upload:hover { background: rgb(245 124 31 / 5%); }
 .admin-upload > span:first-child { display: grid; width: 38px; height: 38px; place-items: center; margin-bottom: 4px; border: 1px solid var(--dashboard-border); border-radius: 6px; background: var(--dashboard-surface); color: var(--dashboard-accent); }
