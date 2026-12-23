@@ -34,12 +34,12 @@ const Products = () => {
 
   const navigate = (next: Partial<typeof state>) => {
     // Any change other than paging starts again from page 1.
-    setSearchParams(writeCatalogParams({ ...state, page: 1, ...next }));
+    setSearchParams(writeCatalogParams({ ...state, page: 1, ...next }), { preventScrollReset: true });
   };
   const setFilters = (next: CatalogFilters) => navigate({ filters: next });
   const setSortBy = (sort: ProductSort) => navigate({ sort });
   const goToPage = (nextPage: number) => {
-    setSearchParams(writeCatalogParams({ ...state, page: nextPage }));
+    setSearchParams(writeCatalogParams({ ...state, page: nextPage }), { preventScrollReset: true });
     document.getElementById("catalog-results-title")?.scrollIntoView({ behavior: "smooth", block: "start" });
   };
   const submitSearch = (event: FormEvent<HTMLFormElement>) => {
@@ -48,7 +48,6 @@ const Products = () => {
   };
 
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "auto" });
     return setPageMeta({
       title: "Cars | AutoSphere",
       description: "Browse new and used cars at AutoSphere. Filter by brand, body type, fuel and price, compare models side by side, and buy online.",

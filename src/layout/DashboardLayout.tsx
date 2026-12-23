@@ -25,7 +25,6 @@ const MainLayout = () => {
 
   useEffect(() => {
     setMobileOpen(false);
-    window.scrollTo({ top: 0, behavior: "auto" });
   }, [pathname]);
 
   useEffect(() => {

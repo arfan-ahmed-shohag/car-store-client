@@ -52,7 +52,6 @@ export default function Checkout() {
   useEffect(() => {
     const previousTitle = document.title;
     document.title = "Checkout | AutoSphere";
-    window.scrollTo({ top: 0, behavior: "auto" });
     return () => { document.title = previousTitle; };
   }, []);
 

@@ -4,7 +4,7 @@ import { apiErrorMessage } from "../../redux/api/baseApi";
 import { toast } from "sonner";
 import { Button } from "../../components/ui/button";
 import { ArrowUpRight, LoaderCircle, Mail, MapPin, MessageCircle, Phone, Send } from "lucide-react";
-import { FaFacebookF, FaGithub, FaLinkedinIn } from "react-icons/fa6";
+import { FaFacebookF, FaGithub, FaGlobe, FaLinkedinIn } from "react-icons/fa6";
 import { footerContent, footerSocialProfiles } from "../shared/footerData";
 import "./Contact.css";
 import "../shared/PageHero.css";
@@ -99,6 +99,7 @@ const Contact = () => {
                 <a href={footerSocialProfiles.facebook} target="_blank" rel="noopener noreferrer" aria-label="Facebook profile"><FaFacebookF aria-hidden="true" /></a>
                 <a href={footerSocialProfiles.linkedin} target="_blank" rel="noopener noreferrer" aria-label="LinkedIn profile"><FaLinkedinIn aria-hidden="true" /></a>
                 <a href={footerSocialProfiles.github} target="_blank" rel="noopener noreferrer" aria-label="GitHub profile"><FaGithub aria-hidden="true" /></a>
+                <a href={footerSocialProfiles.portfolio} target="_blank" rel="noopener" aria-label="Developer portfolio"><FaGlobe aria-hidden="true" /></a>
               </nav>
             </div>
           </aside>
