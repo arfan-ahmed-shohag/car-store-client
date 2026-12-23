@@ -21,12 +21,22 @@ const rawBaseQuery = fetchBaseQuery({
  * treats reuse of an old one as theft (it revokes the session), so parallel 401s must
  * share a single refresh request instead of each sending their own.
  */
-let refreshing: Promise<AuthPayload | null> | null = null;
+type RefreshResult =
+  | { status: "ok"; session: AuthPayload }
+  /** The API refused the refresh token: the session is over. */
+  | { status: "expired" }
+  /** No answer, or a server error (a cold start, a deploy, a dropped connection). The session may still be valid. */
+  | { status: "unavailable" };
 
-async function refreshSession(): Promise<AuthPayload | null> {
+let refreshing: Promise<RefreshResult> | null = null;
+
+async function refreshSession(): Promise<RefreshResult> {
   refreshing ??= fetch(`${API_URL}/auth/refresh`, { method: "POST", credentials: "include" })
-    .then(async (res) => (res.ok ? ((await res.json()) as ApiEnvelope<AuthPayload>).data : null))
-    .catch(() => null)
+    .then(async (res): Promise<RefreshResult> => {
+      if (res.ok) return { status: "ok", session: ((await res.json()) as ApiEnvelope<AuthPayload>).data };
+      return res.status === 401 || res.status === 403 ? { status: "expired" } : { status: "unavailable" };
+    })
+    .catch((): RefreshResult => ({ status: "unavailable" }))
     .finally(() => {
       setTimeout(() => { refreshing = null; }, 0);
     });
@@ -39,13 +49,14 @@ const baseQueryWithRefresh: BaseQueryFn<string | FetchArgs, unknown, FetchBaseQu
   const isAuthCall = url.startsWith("/auth/login") || url.startsWith("/auth/register") || url.startsWith("/auth/refresh");
 
   if (result.error?.status === 401 && !isAuthCall && (api.getState() as RootState).auth.token) {
-    const session = await refreshSession();
-    if (session) {
-      api.dispatch(setCredentials(session));
+    const refresh = await refreshSession();
+    if (refresh.status === "ok") {
+      api.dispatch(setCredentials(refresh.session));
       result = await rawBaseQuery(args, api, extraOptions);
-    } else {
+    } else if (refresh.status === "expired") {
       api.dispatch(logOut());
     }
+    // "unavailable": keep the user signed in. This request fails, and the next one tries to refresh again.
   }
   return result;
 };
