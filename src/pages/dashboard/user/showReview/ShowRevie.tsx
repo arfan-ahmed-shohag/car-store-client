@@ -10,6 +10,7 @@ import type { Review } from "../../../../types/api";
 import DashboardPagination from "../../components/DashboardPagination";
 import { EmptyState, Modal, PageHeading, Stars } from "../../components/DashboardUi";
 import { formatDate } from "../../components/dashboardFormat";
+import PendingReviews from "./PendingReviews";
 
 const PAGE_SIZE = 8;
 
@@ -60,13 +61,15 @@ const ShowReview = () => {
 
   return (
     <div className="admin-workspace">
-      <PageHeading eyebrow="Your voice" title="My reviews" description="Reviews you've shared about the cars you've seen or bought." />
+      <PageHeading eyebrow="Your voice" title="My reviews" description="Review the cars you've bought once they're delivered to you." />
+
+      <PendingReviews />
 
       <section className="admin-panel" aria-label="Your reviews">
         {isLoading ? <TableSkeleton lead="media" label="Loading your reviews…" columns={["Car", "Rating", "Review", "Date", { label: "Actions", right: true }]} /> : isError ? (
           <EmptyState title="We couldn't load your reviews" description="Please check your connection and try again."><button type="button" className="admin-button admin-button--secondary" onClick={() => refetch()}>Try again</button></EmptyState>
         ) : reviews.length === 0 ? (
-          <EmptyState title="No reviews yet" description="Share your thoughts on a car's page to help other drivers."><Link className="admin-button admin-button--primary" to="/products">Browse cars</Link></EmptyState>
+          <EmptyState title="No reviews yet" description="When a car you bought is delivered, you can review it here."><Link className="admin-button admin-button--primary" to="/products">Browse cars</Link></EmptyState>
         ) : (
           <div className="admin-table-scroll">
             <table className="admin-table">

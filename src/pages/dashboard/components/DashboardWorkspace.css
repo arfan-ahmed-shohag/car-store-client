@@ -495,3 +495,13 @@
 .admin-table__actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
 .admin-stars { display: inline-flex; gap: 2px; color: #f57c1f; }
 .admin-stars svg { width: 14px; height: 14px; }
+
+/* Cars waiting for the customer's review */
+.admin-pending-reviews { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 14px; padding: 0 24px 24px; }
+.admin-pending-review { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 10px 14px; align-items: center; border: 1px solid var(--dashboard-border); border-radius: 8px; padding: 12px; background: var(--dashboard-surface); }
+.admin-pending-review img, .admin-pending-review__blank { width: 80px; aspect-ratio: 4 / 3; border-radius: 6px; background: var(--dashboard-border); object-fit: cover; }
+.admin-pending-review > div { display: grid; min-width: 0; gap: 2px; }
+.admin-pending-review a { overflow: hidden; color: var(--dashboard-text); font-size: 14px; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; }
+.admin-pending-review a:hover { color: var(--dashboard-accent); }
+.admin-pending-review small { color: var(--dashboard-muted); font-size: 12px; line-height: 18px; }
+.admin-pending-review .admin-button { grid-column: 1 / -1; justify-content: center; }
