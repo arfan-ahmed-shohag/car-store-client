@@ -1,5 +1,5 @@
 import { baseApi, unwrap, unwrapPage } from "../../api/baseApi";
-import type { CheckoutOptions, Currency, LocationInput, Order, OrderQuote, OrderStatus, Paged, PaymentMethod } from "../../../types/api";
+import type { CheckoutOptions, Currency, LocationInput, Order, OrderQuote, OrderStatus, Paged, PaymentMethod, TrackedOrder } from "../../../types/api";
 
 /** What the server prices: the client never sends an amount. */
 export interface QuoteInput {
@@ -59,6 +59,23 @@ export const ordersApi = baseApi.injectEndpoints({
       transformResponse: unwrap<{ checkoutUrl: string }>,
       invalidatesTags: ["Orders"],
     }),
+    /**
+     * The order's PDF invoice, as an object URL (a string keeps the store serializable; the
+     * caller revokes it). Admins use the admin route, which works for any order.
+     */
+    downloadInvoice: builder.mutation<string, { id: string; admin?: boolean }>({
+      query: ({ id, admin }) => ({
+        url: `${admin ? "/admin" : ""}/orders/${encodeURIComponent(id)}/invoice`,
+        // A PDF on success; errors still come back as JSON with a message.
+        responseHandler: async (response) => (response.ok ? URL.createObjectURL(await response.blob()) : response.json()),
+        cache: "no-store",
+      }),
+    }),
+    /** Public: an order number or phone number, plus the account email. Newest first, at most 10. */
+    trackOrder: builder.mutation<TrackedOrder[], { query: string; email: string }>({
+      query: (body) => ({ url: "/orders/track", method: "POST", body }),
+      transformResponse: unwrap<TrackedOrder[]>,
+    }),
     cancelMyOrder: builder.mutation<Order, string>({
       query: (id) => ({ url: `/orders/${encodeURIComponent(id)}/cancel`, method: "POST" }),
       transformResponse: unwrap<Order>,
@@ -76,4 +93,6 @@ export const {
   useGetCheckoutResultQuery,
   usePayOrderMutation,
   useCancelMyOrderMutation,
+  useTrackOrderMutation,
+  useDownloadInvoiceMutation,
 } = ordersApi;
