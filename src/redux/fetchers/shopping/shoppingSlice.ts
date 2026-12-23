@@ -41,9 +41,11 @@ interface ShoppingState {
   /** A visitor's wishlist. Signed-in customers keep theirs on the server (see useWishlist). */
   wishlist: ShoppingItem[];
   compare: CompareItem[];
+  /** The header's cart drawer. Not persisted: adding a car opens it, so shoppers see what they added. */
+  cartDrawerOpen: boolean;
 }
 
-const initialState: ShoppingState = { cart: [], wishlist: [], compare: [] };
+const initialState: ShoppingState = { cart: [], wishlist: [], compare: [], cartDrawerOpen: false };
 
 export function toShoppingItem(product: Pick<ProductCard, "id" | "slug" | "name" | "price" | "image">, variant: ProductVariant | undefined, price?: Money): ShoppingItem {
   return {
@@ -62,8 +64,12 @@ const shoppingSlice = createSlice({
   name: "shopping",
   initialState,
   reducers: {
+    setCartDrawerOpen: (state, { payload }: PayloadAction<boolean>) => {
+      state.cartDrawerOpen = payload;
+    },
     addToCart: (state, { payload }: PayloadAction<ShoppingItem & { quantity?: number }>) => {
       const { quantity = 1, ...item } = payload;
+      state.cartDrawerOpen = true;
       const existing = state.cart.find((line) => line.variantId === item.variantId);
       if (existing) {
         existing.quantity = Math.min(MAX_QUANTITY_PER_ITEM, existing.quantity + quantity);
@@ -106,5 +112,5 @@ const shoppingSlice = createSlice({
   },
 });
 
-export const { addToCart, setCartQuantity, removeFromCart, clearCart, toggleWishlist, clearWishlist, toggleCompare, removeFromCompare, clearCompare } = shoppingSlice.actions;
+export const { setCartDrawerOpen, addToCart, setCartQuantity, removeFromCart, clearCart, toggleWishlist, clearWishlist, toggleCompare, removeFromCompare, clearCompare } = shoppingSlice.actions;
 export default shoppingSlice.reducer;
