@@ -11,6 +11,7 @@ import { Avatar, EmptyState, OrderStatusBadge, PageHeading, PaymentStatusBadge }
 import { formatDate } from "../../components/dashboardFormat";
 import { OrderItemsCell } from "../../components/OrderParts";
 import { usePayForOrder } from "../../components/usePayForOrder";
+import PendingReviews from "../showReview/PendingReviews";
 
 const UserDashboard = () => {
   const currentUser = useAppSelector(selectUser);
@@ -87,6 +88,8 @@ const UserDashboard = () => {
           </div>
         </section>
       )}
+
+      <PendingReviews limit={3} />
 
       <section className="admin-panel" aria-labelledby="recent-orders-title">
         <div className="admin-panel__heading">
