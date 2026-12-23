@@ -1,13 +1,18 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { AlertTriangle, ArrowRight, CheckCircle2, Clock, CreditCard, LoaderCircle, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, Banknote, CalendarDays, Car, CheckCircle2, Clock, CreditCard, FileDown, LoaderCircle, Star, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useCancelMyOrderMutation, useGetCheckoutResultQuery, useGetOrderQuery, usePayOrderMutation } from "../../redux/fetchers/orders/orderApi";
 import { formatMoney } from "../../redux/fetchers/currency/currencySlice";
 import { apiErrorMessage } from "../../redux/api/baseApi";
 import type { Order } from "../../types/api";
-import { chargeRows } from "../../utils/orderCharges";
+import { chargeRows, PAYMENT_METHOD_LABEL } from "../../utils/orderCharges";
+import { formatDateTime, orderProgress } from "../../utils/orderProgress";
+import { useInvoiceDownload } from "../../utils/useInvoiceDownload";
+import OrderChip from "../orderTracking/OrderChip";
+import OrderTimeline from "../orderTracking/OrderTimeline";
 import "../checkout/Checkout.css";
+import "../orderTracking/OrderTracking.css";
 
 const SESSION_RE = /^cs_(test|live)_[A-Za-z0-9]{10,200}$/;
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -84,6 +89,7 @@ export default function VerifyOrder() {
 function OrderResult({ order, cameBackFromStripe, checking }: { order: Order; cameBackFromStripe: boolean; checking: boolean }) {
   const [payOrder, { isLoading: paying }] = usePayOrderMutation();
   const [cancelOrder, { isLoading: cancelling }] = useCancelMyOrderMutation();
+  const { download, downloadingId } = useInvoiceDownload();
   const paid = order.paymentStatus === "PAID";
 
   const pay = async () => {
@@ -104,22 +110,27 @@ function OrderResult({ order, cameBackFromStripe, checking }: { order: Order; ca
   };
 
   const cash = order.paymentMethod === "COD";
+  let tone: "success" | "waiting" | "stopped" = "waiting";
   let icon = <Clock aria-hidden="true" />;
   let title = "Your order is waiting for payment";
-  let text = order.expiresAt ? `We're holding your cars until ${new Date(order.expiresAt).toLocaleString()}.` : "";
+  let text = order.expiresAt ? `We're holding your cars until ${formatDateTime(order.expiresAt)}.` : "";
   if (cash && order.status === "CANCELLED") {
+    tone = "stopped";
     icon = <XCircle aria-hidden="true" />;
     title = "This order was cancelled";
     text = "Nothing was charged and the cars were released. You can place a new order any time.";
-  } else if (cash && order.status === "DELIVERED") {
+  } else if (order.status === "DELIVERED") {
+    tone = "success";
     icon = <CheckCircle2 aria-hidden="true" />;
-    title = "Delivered and paid";
+    title = cash ? "Delivered and paid" : "Your car has been delivered";
     text = "Enjoy your new car! You can leave a review from your account.";
   } else if (cash) {
+    tone = "success";
     icon = <CheckCircle2 aria-hidden="true" />;
     title = "Thank you! Your order is confirmed";
     text = `You'll pay ${formatMoney(order.total, order.currency)} in cash when the car is delivered. Our team will contact you to arrange delivery.`;
   } else if (paid) {
+    tone = "success";
     icon = <CheckCircle2 aria-hidden="true" />;
     title = "Thank you! Your payment was successful";
     text = "We've received your payment and our team will contact you about delivery.";
@@ -128,50 +139,114 @@ function OrderResult({ order, cameBackFromStripe, checking }: { order: Order; ca
     title = "Confirming your payment…";
     text = "Stripe is confirming your payment. This page updates on its own.";
   } else if (order.canPay && order.status === "CANCELLED") {
-    icon = <Clock aria-hidden="true" />;
     title = "Your payment time ran out";
     text = "You can still pay for this order. We'll hold the cars for you again if they're still available at the same price.";
-  } else if (order.status === "CANCELLED" || order.paymentStatus === "EXPIRED") {
-    icon = <XCircle aria-hidden="true" />;
-    title = "This order is no longer active";
-    text = "It was cancelled or its payment time ran out, and the cars were released. You can place a new order any time.";
   } else if (order.paymentStatus === "REFUNDED" || order.paymentStatus === "PARTIALLY_REFUNDED") {
+    tone = "stopped";
     icon = <CreditCard aria-hidden="true" />;
     title = "This order was refunded";
     text = "The refund goes back to your original payment method.";
+  } else if (order.status === "CANCELLED" || order.paymentStatus === "EXPIRED") {
+    tone = "stopped";
+    icon = <XCircle aria-hidden="true" />;
+    title = "This order is no longer active";
+    text = "It was cancelled or its payment time ran out, and the cars were released. You can place a new order any time.";
   } else if (!cameBackFromStripe) {
     title = "Payment not completed";
     text = `You left the payment page before paying. ${text}`;
   }
 
+  const active = order.status !== "CANCELLED" && order.status !== "DELIVERED";
+  const cashDue = cash && order.paymentStatus === "UNPAID";
+  const { shipping } = order;
+  const place = [shipping.area, shipping.city, shipping.region, shipping.postalCode].filter(Boolean).join(", ");
+  const nextSteps = cash
+    ? ["Our team calls you to confirm the delivery date and time.", `Keep ${formatMoney(order.total, order.currency)} ready to pay in cash when the car arrives.`, "Check the car and its papers before you pay."]
+    : ["Our team calls you to confirm the delivery date and time.", "We prepare the car, its papers and a final inspection.", "Bring a photo ID to receive your car."];
+
   return (
-    <main className="shop-page">
+    <main className="shop-page order-done">
       <div className="shop-page__container">
-        <div className="shop-empty" style={{ maxWidth: 640 }}>
-          {icon}
+        <section className={`order-done__hero is-${tone}`} aria-live="polite">
+          <span className="order-done__badge">{icon}</span>
           <p className="shop-page__eyebrow">Order {order.number}</p>
           <h1>{title}</h1>
-          {text && <p>{text}</p>}
-          <dl className="shop-summary__rows" style={{ width: "100%", marginTop: 12, textAlign: "left" }}>
-            {order.items.map((item) => (
-              <div key={item.id}><dt>{item.name}{item.variantName ? ` · ${item.variantName}` : ""} × {item.quantity}</dt><dd>{formatMoney(item.lineTotal, order.currency)}</dd></div>
-            ))}
-            {chargeRows(order).map((row) => (
-              <div key={row.key} className={row.key === "discount" ? "shop-summary__discount" : undefined}><dt>{row.label}</dt><dd>{row.value}</dd></div>
-            ))}
-            <div className="shop-summary__total"><dt>{cash && order.paymentStatus === "UNPAID" ? "To pay on delivery" : "Total"}</dt><dd>{formatMoney(order.total, order.currency)}</dd></div>
-          </dl>
-          <div className="shop-empty__actions">
+          {text && <p className="order-done__lead">{text}</p>}
+          <ul className="order-done__meta">
+            <li><CalendarDays aria-hidden="true" />Placed {formatDateTime(order.createdAt)}</li>
+            <li><Car aria-hidden="true" />{order.itemCount} {order.itemCount === 1 ? "car" : "cars"}</li>
+            <li>{cash ? <Banknote aria-hidden="true" /> : <CreditCard aria-hidden="true" />}{PAYMENT_METHOD_LABEL[order.paymentMethod]}</li>
+          </ul>
+          <div className="order-done__actions">
             {order.canPay && !checking && (
               <button type="button" className="shop-button" onClick={pay} disabled={paying}>
                 {paying ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <CreditCard aria-hidden="true" />}Pay now
               </button>
             )}
+            {order.status === "DELIVERED" && (
+              <Link className="shop-button" to="/user/review"><Star aria-hidden="true" />Write a review</Link>
+            )}
+            {order.hasInvoice && (
+              <button type="button" className={order.status === "DELIVERED" ? "shop-button shop-button--secondary" : "shop-button"} onClick={() => download(order)} disabled={downloadingId === order.id}>
+                {downloadingId === order.id ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <FileDown aria-hidden="true" />}Download invoice
+              </button>
+            )}
+            <Link className="shop-button shop-button--secondary" to="/user/order">View my orders <ArrowRight aria-hidden="true" /></Link>
             {order.canCancel && !checking && (
               <button type="button" className="shop-button shop-button--secondary" onClick={cancel} disabled={cancelling}>Cancel order</button>
             )}
-            <Link className="shop-button shop-button--secondary" to="/user/order">View my orders <ArrowRight aria-hidden="true" /></Link>
           </div>
+        </section>
+
+        <section className="shop-panel order-done__progress" aria-label="Order progress">
+          <OrderTimeline steps={orderProgress(order)} />
+        </section>
+
+        <div className="order-done__grid">
+          <section className="shop-panel">
+            <div className="shop-panel__heading">
+              <h2>Your order</h2>
+              <OrderChip order={order} />
+            </div>
+            {order.items.map((item) => (
+              <div key={item.id} className="shop-line">
+                <div className="shop-line__image">{item.image && <img src={item.image} alt="" loading="lazy" />}</div>
+                <div>
+                  <p className="shop-line__name"><Link to={`/view-details/${item.productSlug}`}>{item.name}</Link></p>
+                  <p className="shop-line__meta">
+                    {item.variantName && <span>{item.color && <i className="shop-line__swatch" style={{ background: item.color }} aria-hidden="true" />}{item.variantName}</span>}
+                    <span>Qty {item.quantity}</span>
+                  </p>
+                </div>
+                <p className="shop-line__price">{formatMoney(item.lineTotal, order.currency)}</p>
+              </div>
+            ))}
+            <dl className="shop-summary__rows order-done__totals">
+              {chargeRows(order).map((row) => (
+                <div key={row.key} className={row.key === "discount" ? "shop-summary__discount" : undefined}><dt>{row.label}</dt><dd>{row.value}</dd></div>
+              ))}
+              <div className="shop-summary__total"><dt>{cashDue && order.status !== "CANCELLED" ? "To pay on delivery" : "Total"}</dt><dd>{formatMoney(order.total, order.currency)}</dd></div>
+            </dl>
+          </section>
+
+          <aside className="order-done__aside">
+            <section className="shop-panel">
+              <div className="shop-panel__heading"><h2>Delivery</h2></div>
+              <dl className="order-done__facts shop-panel__body">
+                <div><dt>Deliver to</dt><dd>{shipping.name}<br />{shipping.phone}</dd></div>
+                <div><dt>Address</dt><dd>{shipping.address}{place && <><br />{place}</>}</dd></div>
+                {order.notes && <div><dt>Notes</dt><dd>{order.notes}</dd></div>}
+              </dl>
+            </section>
+            {active && order.status !== "PENDING" && (
+              <section className="shop-panel">
+                <div className="shop-panel__heading"><h2>What happens next</h2></div>
+                <ul className="order-done__next shop-panel__body">
+                  {nextSteps.map((step) => <li key={step}><CheckCircle2 aria-hidden="true" />{step}</li>)}
+                </ul>
+              </section>
+            )}
+          </aside>
         </div>
       </div>
     </main>
