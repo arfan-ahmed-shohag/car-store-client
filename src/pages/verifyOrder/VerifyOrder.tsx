@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router";
-import { AlertTriangle, ArrowRight, Banknote, CalendarDays, Car, CheckCircle2, Clock, CreditCard, FileDown, LoaderCircle, Star, XCircle } from "lucide-react";
+import { AlertTriangle, ArrowRight, Banknote, CalendarDays, Car, CheckCircle2, Clock, CreditCard, FileDown, LoaderCircle, MapPin, Star, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { useCancelMyOrderMutation, useGetCheckoutResultQuery, useGetOrderQuery, usePayOrderMutation } from "../../redux/fetchers/orders/orderApi";
 import { formatMoney } from "../../redux/fetchers/currency/currencySlice";
@@ -183,11 +183,14 @@ function OrderResult({ order, cameBackFromStripe, checking }: { order: Order; ca
                 {paying ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <CreditCard aria-hidden="true" />}Pay now
               </button>
             )}
+            {(order.status === "PROCESSING" || order.status === "SHIPPED") && (
+              <Link className="shop-button" to={`/track-order?order=${encodeURIComponent(order.number)}`}><MapPin aria-hidden="true" />Track order</Link>
+            )}
             {order.status === "DELIVERED" && (
               <Link className="shop-button" to="/user/review"><Star aria-hidden="true" />Write a review</Link>
             )}
             {order.hasInvoice && (
-              <button type="button" className={order.status === "DELIVERED" ? "shop-button shop-button--secondary" : "shop-button"} onClick={() => download(order)} disabled={downloadingId === order.id}>
+              <button type="button" className={order.status === "CANCELLED" ? "shop-button" : "shop-button shop-button--secondary"} onClick={() => download(order)} disabled={downloadingId === order.id}>
                 {downloadingId === order.id ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <FileDown aria-hidden="true" />}Download invoice
               </button>
             )}
