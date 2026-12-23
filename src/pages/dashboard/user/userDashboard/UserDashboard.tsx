@@ -104,7 +104,7 @@ const UserDashboard = () => {
                   <tr key={order.id}>
                     <td>{order.number}<span className="admin-cell-note">{formatDate(order.createdAt)}</span></td>
                     <td><OrderItemsCell order={order} /></td>
-                    <td><PaymentStatusBadge status={order.paymentStatus} /></td>
+                    <td><PaymentStatusBadge status={order.paymentStatus} />{order.paymentMethod === "COD" && <span className="admin-cell-note">Cash on delivery</span>}</td>
                     <td><OrderStatusBadge status={order.status} /></td>
                     <td className="admin-table__right admin-table__amount">{formatMoney(order.total, order.currency)}</td>
                   </tr>
