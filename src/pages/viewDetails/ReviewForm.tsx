@@ -3,7 +3,7 @@ import { Link, useLocation } from "react-router";
 import ReactStars from "react-rating-stars-component";
 import { toast } from "sonner";
 import { Button } from "../../components/ui/button";
-import { useCreateReviewMutation } from "../../redux/fetchers/products/productApi";
+import { useCreateReviewMutation, useGetReviewEligibilityQuery } from "../../redux/fetchers/products/productApi";
 import { currentToken } from "../../redux/fetchers/auth/authSlice";
 import { useAppSelector } from "../../redux/hooks";
 import { apiErrorMessage } from "../../redux/api/baseApi";
@@ -11,20 +11,44 @@ import { apiErrorMessage } from "../../redux/api/baseApi";
 const MIN_COMMENT = 5;
 const MAX_COMMENT = 2000;
 
-/** One review per customer per car; the API marks it "verified" if they bought the car. */
+/** Only customers who have received this car can review it, once (the API enforces both). */
 export default function ReviewForm({ productId }: { productId: string }) {
   const token = useAppSelector(currentToken);
   const location = useLocation();
   const [rating, setRating] = useState(0);
   const [comment, setComment] = useState("");
   const [createReview, { isLoading }] = useCreateReviewMutation();
+  const eligibility = useGetReviewEligibilityQuery(productId, { skip: !token });
 
   if (!token) {
     return (
       <div className="car-review-form">
         <p className="car-details__empty">
-          <Link to="/login" state={{ from: location.pathname }}>Sign in</Link> to share your thoughts about this car.
+          Bought this car? <Link to="/login" state={{ from: location.pathname }}>Sign in</Link> to review it once it has been delivered.
         </p>
+      </div>
+    );
+  }
+  if (eligibility.isLoading) return null;
+  const reason = eligibility.data?.reason;
+  if (reason === "ALREADY_REVIEWED") {
+    return (
+      <div className="car-review-form">
+        <p className="car-details__empty">Thanks, you've reviewed this car. You can change your review in <Link to="/user/review">My reviews</Link>.</p>
+      </div>
+    );
+  }
+  if (reason === "NOT_DELIVERED") {
+    return (
+      <div className="car-review-form">
+        <p className="car-details__empty">Your car is on its way. You can review it once it has been delivered. <Link to="/user/order">Track your order</Link></p>
+      </div>
+    );
+  }
+  if (reason === "NOT_PURCHASED" || !eligibility.data?.canReview) {
+    return (
+      <div className="car-review-form">
+        <p className="car-details__empty">Reviews come only from customers who bought this car and received it, so you can trust every one.</p>
       </div>
     );
   }
