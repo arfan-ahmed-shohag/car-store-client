@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, type MouseEvent } from "react";
 import { Link } from "react-router";
 import { Star } from "lucide-react";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { addToCart, toShoppingItem } from "../../../redux/fetchers/shopping/shoppingSlice";
+import { flyToCart, photoNear } from "../../../lib/flyToCart";
 import { formatMoney, selectCurrency } from "../../../redux/fetchers/currency/currencySlice";
 import type { HomeContent } from "../../../types/api";
 import { displayVariants } from "../../../utils/productDisplay";
@@ -38,8 +39,9 @@ export default function DailyDealCard({ deal }: { deal: DailyDeal }) {
     return () => window.clearInterval(timer);
   }, [expired, deal.endsAt]);
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (event: MouseEvent<HTMLButtonElement>) => {
     if (expired || soldOut) return;
+    flyToCart(photoNear(event.currentTarget, ".deal-of-day"), event.currentTarget);
     // The cart shows the deal price; the server applies the live deal again when the order is placed.
     dispatch(addToCart(toShoppingItem(product, variant, deal.price)));
   };
