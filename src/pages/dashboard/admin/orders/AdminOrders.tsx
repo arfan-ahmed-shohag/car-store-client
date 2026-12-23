@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { SummaryNoteSkeleton, SummaryValueSkeleton, TableSkeleton } from "../../components/DashboardSkeletons";
 import { Link, useSearchParams } from "react-router";
-import { ArrowRight, ArrowUpRight, PackageCheck, Truck, Undo2, XCircle } from "lucide-react";
+import { ArrowRight, ArrowUpRight, FileDown, PackageCheck, Truck, Undo2, XCircle } from "lucide-react";
 import { toast } from "sonner";
 import { AdminSelect } from "../../components/AdminControls";
 import { EmptyState, Modal, OrderStatusBadge, PageHeading, PaymentStatusBadge, SearchField } from "../../components/DashboardUi";
@@ -15,6 +15,7 @@ import { useGetCountriesQuery, useGetRegionsQuery } from "../../../../redux/fetc
 import { formatMoney } from "../../../../redux/fetchers/currency/currencySlice";
 import type { Order, OrderStatus, PaymentMethod, PaymentStatus } from "../../../../types/api";
 import { PAYMENT_METHOD_LABEL } from "../../../../utils/orderCharges";
+import { useInvoiceDownload } from "../../../../utils/useInvoiceDownload";
 
 const PAGE_SIZE = 10;
 const STATUSES: (OrderStatus | "")[] = ["", "PENDING", "PROCESSING", "SHIPPED", "DELIVERED", "CANCELLED"];
@@ -64,6 +65,8 @@ export default function AdminOrders() {
     }
   };
 
+  const { download, downloadingId } = useInvoiceDownload({ admin: true });
+
   const cancel = async () => {
     if (!confirmCancel) return;
     try {
@@ -87,6 +90,11 @@ export default function AdminOrders() {
 
   const actionsFor = (order: Order) => (
     <>
+      {order.hasInvoice && (
+        <button type="button" className="admin-icon-button" onClick={() => download(order)} disabled={downloadingId === order.id} aria-label={`Download the invoice for order ${order.number}`} title="Download invoice">
+          <FileDown aria-hidden="true" />
+        </button>
+      )}
       {canFulfil(order) && NEXT_STATUS[order.status]?.map((next) => (
         <button key={next} type="button" className="admin-button admin-button--primary" disabled={updating} onClick={() => moveTo(order, next)}>
           {next === "SHIPPED" ? <Truck aria-hidden="true" /> : <PackageCheck aria-hidden="true" />}
