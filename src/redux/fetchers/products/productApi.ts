@@ -1,5 +1,5 @@
 import { baseApi, unwrap, unwrapPage } from "../../api/baseApi";
-import type { ApiEnvelope, CatalogOptions, Currency, HomeContent, Paged, ProductCard, ProductDetail, Review } from "../../../types/api";
+import type { ApiEnvelope, CatalogOptions, Currency, HomeContent, Paged, ProductCard, ProductDetail, Review, ReviewEligibility } from "../../../types/api";
 
 export type ProductSort = "newest" | "price-asc" | "price-desc" | "year-desc" | "mileage-asc" | "rating-desc" | "name-asc";
 
@@ -82,6 +82,11 @@ export const productApi = baseApi.injectEndpoints({
       transformResponse: (response: ApiEnvelope<Review[]>) => ({ items: response.data, meta: response.meta as unknown as ReviewPageMeta }),
       providesTags: ["Reviews"],
     }),
+    getReviewEligibility: builder.query<ReviewEligibility, string>({
+      query: (productId) => `/products/${encodeURIComponent(productId)}/reviews/eligibility`,
+      transformResponse: unwrap<ReviewEligibility>,
+      providesTags: ["Reviews", "Orders"],
+    }),
     createReview: builder.mutation<Review, { productId: string; rating: number; comment: string }>({
       query: ({ productId, ...body }) => ({ url: `/products/${productId}/reviews`, method: "POST", body }),
       transformResponse: unwrap<Review>,
@@ -104,6 +109,7 @@ export const {
   useGetProductQuery,
   useGetSimilarProductsQuery,
   useGetProductReviewsQuery,
+  useGetReviewEligibilityQuery,
   useCreateReviewMutation,
   useSubscribeNewsletterMutation,
   useSendContactMessageMutation,
