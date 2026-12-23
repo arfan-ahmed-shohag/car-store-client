@@ -4,11 +4,12 @@ import {
   MessageCircle, Minus, Palette, Plus, Settings2, Share2, ShieldCheck, ShoppingBag, ShoppingCart, Sparkles, Star, Truck, Undo2,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import type { ChangeEvent } from "react";
+import type { ChangeEvent, MouseEvent } from "react";
 import { toast } from "sonner";
 import ReactStars from "react-rating-stars-component";
 import { useGetProductQuery, useGetProductReviewsQuery, useGetSimilarProductsQuery } from "../../redux/fetchers/products/productApi";
 import { addToCart, MAX_QUANTITY_PER_ITEM, toShoppingItem } from "../../redux/fetchers/shopping/shoppingSlice";
+import { flyToCart } from "../../lib/flyToCart";
 import { useCompare } from "../../redux/fetchers/shopping/useCompare";
 import { useWishlist } from "../../redux/fetchers/wishlist/useWishlist";
 import { formatMoney, selectCurrency } from "../../redux/fetchers/currency/currencySlice";
@@ -148,8 +149,9 @@ const ViewDetails = () => {
     changeQuantity(Number.isNaN(value) ? 1 : value);
   };
 
-  const handleAddToCart = () => {
+  const handleAddToCart = (event: MouseEvent<HTMLButtonElement>) => {
     if (!canBuy) return;
+    flyToCart(document.querySelector<HTMLImageElement>('.cd-gallery__stage img[data-active="true"]'), event.currentTarget);
     dispatch(addToCart({ ...shoppingItem, quantity }));
   };
 

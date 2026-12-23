@@ -104,7 +104,7 @@ const NavBar = () => {
               <Heart aria-hidden="true" />
               {wishlistCount > 0 && <span className="site-header__badge" aria-hidden="true">{wishlistCount > 99 ? "99+" : wishlistCount}</span>}
             </Link>
-            <button type="button" className="site-header__icon" aria-haspopup="dialog" aria-expanded={isCartOpen} aria-label={cartCount ? `Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : "Open cart"} onClick={() => { setIsVisible(false); setIsCartOpen(true); }}>
+            <button type="button" className="site-header__icon" data-cart-target aria-haspopup="dialog" aria-expanded={isCartOpen} aria-label={cartCount ? `Open cart, ${cartCount} ${cartCount === 1 ? "item" : "items"}` : "Open cart"} onClick={() => { setIsVisible(false); setIsCartOpen(true); }}>
               <ShoppingBag aria-hidden="true" />
               {cartCount > 0 && <span className="site-header__badge" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>}
             </button>
