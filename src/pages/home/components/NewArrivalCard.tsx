@@ -48,7 +48,6 @@ export default function NewArrivalCard({ car, badgeLabel = "New", previewLabel =
     }
     dispatch(addToCart(shoppingItem));
     setPreviewOpen(false);
-    toast.success("Added to cart", { description: `${car.name}${hasColors ? ` · ${variant.name}` : ""}` });
   };
 
   const handleWishlist = () => { void toggleSaved(car, shoppingItem); };

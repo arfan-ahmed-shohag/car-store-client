@@ -1,7 +1,6 @@
 import { useEffect } from "react";
 import { Link } from "react-router";
 import { ArrowLeftRight, ArrowRight, Heart, ShoppingBag, Trash2 } from "lucide-react";
-import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "../../redux/hooks";
 import { addToCart } from "../../redux/fetchers/shopping/shoppingSlice";
 import { useCompare } from "../../redux/fetchers/shopping/useCompare";
@@ -73,7 +72,6 @@ function WishlistCard({ item, onRemove }: { item: WishlistEntry; onRemove: () =>
 
   const addLine = () => {
     dispatch(addToCart(item));
-    toast.success("Added to cart", { description: item.name });
   };
 
   return (
