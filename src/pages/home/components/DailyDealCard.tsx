@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router";
 import { Star } from "lucide-react";
-import { toast } from "sonner";
 import { useAppDispatch, useAppSelector } from "../../../redux/hooks";
 import { addToCart, toShoppingItem } from "../../../redux/fetchers/shopping/shoppingSlice";
 import { formatMoney, selectCurrency } from "../../../redux/fetchers/currency/currencySlice";
@@ -43,7 +42,6 @@ export default function DailyDealCard({ deal }: { deal: DailyDeal }) {
     if (expired || soldOut) return;
     // The cart shows the deal price; the server applies the live deal again when the order is placed.
     dispatch(addToCart(toShoppingItem(product, variant, deal.price)));
-    toast.success("Added to cart", { description: product.name });
   };
 
   return (

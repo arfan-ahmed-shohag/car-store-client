@@ -238,7 +238,7 @@ function CarHeader({ car, currency, onRemove }: { car: ProductDetail; currency: 
       <Link to={`/view-details/${car.slug}`} className="compare-car__name">{car.name}</Link>
       <p className="compare-car__price">{formatMoney(priceOf(car, currency), currency)}</p>
       <div className="compare-car__actions">
-        <button type="button" className="shop-button" disabled={!canBuy} onClick={() => { dispatch(addToCart(item)); toast.success("Added to cart", { description: car.name }); }}>
+        <button type="button" className="shop-button" disabled={!canBuy} onClick={() => dispatch(addToCart(item))}>
           <ShoppingBag aria-hidden="true" />{canBuy ? "Add to cart" : "Sold out"}
         </button>
         <button type="button" className="compare-car__save" aria-pressed={saved} aria-label={`${saved ? "Remove" : "Save"} ${car.name} ${saved ? "from" : "to"} wishlist`} title={saved ? "Saved" : "Save"} data-saved={saved} onClick={() => wishlist.toggle(car, item)}>
