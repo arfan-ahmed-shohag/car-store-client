@@ -13,6 +13,8 @@ import CurrencyToggle from "../checkout/CurrencyToggle";
 import BrandLogo from "./BrandLogo";
 import CartDrawer from "../cart/CartDrawer";
 import { useWishlist } from "../../redux/fetchers/wishlist/useWishlist";
+import { setCartDrawerOpen } from "../../redux/fetchers/shopping/shoppingSlice";
+import { useAppDispatch } from "../../redux/hooks";
 import "./NavBar.css";
 
 const menuItems = [
@@ -24,7 +26,9 @@ const menuItems = [
 
 const NavBar = () => {
   const [isVisible, setIsVisible] = useState(false);
-  const [isCartOpen, setIsCartOpen] = useState(false);
+  const dispatch = useAppDispatch();
+  const isCartOpen = useSelector((state: RootState) => state.shopping.cartDrawerOpen ?? false);
+  const setIsCartOpen = (open: boolean) => dispatch(setCartDrawerOpen(open));
   const headerRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const userToken = useSelector(currentToken);

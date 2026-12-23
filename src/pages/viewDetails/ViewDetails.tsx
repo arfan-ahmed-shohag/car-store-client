@@ -151,7 +151,6 @@ const ViewDetails = () => {
   const handleAddToCart = () => {
     if (!canBuy) return;
     dispatch(addToCart({ ...shoppingItem, quantity }));
-    toast.success("Added to cart", { description: `${product.name}${hasColors ? ` · ${variant.colorName}` : ""}`, action: { label: "View cart", onClick: () => navigate("/cart") } });
   };
 
   const handleBuyNow = () => {
