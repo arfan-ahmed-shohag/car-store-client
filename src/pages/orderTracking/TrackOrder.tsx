@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
-import { Link, useSearchParams } from "react-router";
-import { Info, LoaderCircle, PackageSearch, Search } from "lucide-react";
+import { Link, useLocation, useSearchParams } from "react-router";
+import { Info, LoaderCircle, LogIn, PackageSearch, Search } from "lucide-react";
 import { useAppSelector } from "../../redux/hooks";
+import { currentToken } from "../../redux/fetchers/auth/authSlice";
 import { useTrackOrderMutation } from "../../redux/fetchers/orders/orderApi";
 import { formatMoney } from "../../redux/fetchers/currency/currencySlice";
 import { apiErrorMessage } from "../../redux/api/baseApi";
@@ -13,18 +14,16 @@ import OrderTimeline from "./OrderTimeline";
 import "../checkout/Checkout.css";
 import "./OrderTracking.css";
 
-const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-
 /**
- * Track an order with its number, or list orders by phone number and pick one. The account
- * email is asked for too, so nobody can look up someone else's order by guessing a number.
+ * Track one of your own orders with its number, or list them by phone number and pick one.
+ * Order numbers, emails and phone numbers aren't secrets, so tracking needs a signed-in
+ * account and the API only ever searches that account's orders.
  */
 export default function TrackOrder() {
+  const location = useLocation();
   const [searchParams, setSearchParams] = useSearchParams();
-  const accountEmail = useAppSelector((state) => state.auth.user?.email ?? "");
-  const signedIn = !!accountEmail;
+  const signedIn = !!useAppSelector(currentToken);
   const [query, setQuery] = useState(searchParams.get("order") ?? "");
-  const [email, setEmail] = useState(accountEmail);
   const [formError, setFormError] = useState("");
   const [selected, setSelected] = useState<string | null>(null);
   const [track, { data: orders, error, isLoading, reset }] = useTrackOrderMutation();
@@ -36,9 +35,9 @@ export default function TrackOrder() {
     return () => { document.title = previousTitle; };
   }, []);
 
-  const run = async (value: string, address: string) => {
+  const run = async (value: string) => {
     try {
-      const found = await track({ query: value, email: address }).unwrap();
+      const found = await track({ query: value }).unwrap();
       setSelected(found.length === 1 ? found[0].number : null);
       if (/^(AS[-\s]?)?\d+$/i.test(value)) setSearchParams({ order: value.toUpperCase() }, { replace: true });
     } catch {
@@ -48,20 +47,18 @@ export default function TrackOrder() {
 
   // Opened from an order page ("Track order") while signed in: show it straight away.
   useEffect(() => {
-    if (autoTracked.current || !accountEmail || !searchParams.get("order")) return;
+    if (autoTracked.current || !signedIn || !searchParams.get("order")) return;
     autoTracked.current = true;
-    void run(searchParams.get("order")!, accountEmail);
+    void run(searchParams.get("order")!);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [accountEmail]);
+  }, [signedIn]);
 
   const submit = (event: FormEvent) => {
     event.preventDefault();
     const value = query.trim();
-    const address = email.trim();
     if (!value) return setFormError("Enter your order number or phone number");
-    if (!EMAIL_RE.test(address)) return setFormError("Enter the email address of your account");
     setFormError("");
-    void run(value, address);
+    void run(value);
   };
 
   const message = formError || (error ? apiErrorMessage(error, "We couldn't look up your order. Please try again.") : "");
@@ -73,17 +70,22 @@ export default function TrackOrder() {
         <header className="track-hero">
           <p className="shop-page__eyebrow">Order tracking</p>
           <h1>Track your order</h1>
-          <p className="shop-page__intro">Enter your order number (like AS-1024), or the phone number you used for the order, with your account email. We'll show where your car is.</p>
+          <p className="shop-page__intro">{signedIn ? "Enter your order number (like AS-1024), or the phone number you used for the order. We'll show where your car is." : "Sign in to see where your car is. Order progress is only shown to the account that placed the order."}</p>
         </header>
 
-        <form className="shop-panel track-form" onSubmit={submit} noValidate>
+        {!signedIn && (
+          <div className="shop-empty" style={{ marginTop: 28, borderStyle: "solid" }}>
+            <PackageSearch aria-hidden="true" />
+            <h2>Sign in to track your order</h2>
+            <p>To keep your orders private, tracking is only available from your own account.</p>
+            <Link className="shop-button" style={{ width: "auto", paddingInline: 22 }} to="/login" state={{ from: location }}><LogIn aria-hidden="true" />Sign in</Link>
+          </div>
+        )}
+
+        {signedIn && <form className="shop-panel track-form" onSubmit={submit} noValidate>
           <label className="shop-field">
             <span>Order number or phone number</span>
-            <input value={query} onChange={(event) => { setQuery(event.target.value); if (orders || error) reset(); }} placeholder="AS-1024 or 01XXXXXXXXX" autoComplete="off" maxLength={40} aria-invalid={!!formError && !query.trim()} />
-          </label>
-          <label className="shop-field">
-            <span>Account email</span>
-            <input type="email" value={email} onChange={(event) => setEmail(event.target.value)} placeholder="you@example.com" autoComplete="email" maxLength={254} readOnly={signedIn} aria-invalid={!!formError && !!query.trim()} />
+            <input value={query} onChange={(event) => { setQuery(event.target.value); if (orders || error) reset(); }} placeholder="AS-1024 or 01XXXXXXXXX" autoComplete="off" maxLength={40} aria-invalid={!!formError} />
           </label>
           <button type="submit" className="shop-button" disabled={isLoading}>
             {isLoading ? <LoaderCircle className="animate-spin" aria-hidden="true" /> : <Search aria-hidden="true" />}Track order
@@ -91,11 +93,11 @@ export default function TrackOrder() {
           {message ? (
             <p className="shop-notice shop-notice--error" role="alert"><Info aria-hidden="true" />{message}</p>
           ) : (
-            <p className="track-form__hint">{signedIn ? "Signed in: we use your account email." : "A phone number lists every order sent to it, so you can pick the one you want."}</p>
+            <p className="track-form__hint">Only your own orders are searched. A phone number lists every order you sent to it, so you can pick the one you want.</p>
           )}
-        </form>
+        </form>}
 
-        {orders && (
+        {signedIn && orders && (
           <div className="track-results">
             {orders.length > 1 && (
               <section className="shop-panel track-picker" aria-label="Your orders">
@@ -115,15 +117,15 @@ export default function TrackOrder() {
                 ))}
               </section>
             )}
-            {current && <TrackedOrderCard order={current} signedIn={signedIn} />}
+            {current && <TrackedOrderCard order={current} />}
           </div>
         )}
 
-        {!orders && !isLoading && (
+        {signedIn && !orders && !isLoading && (
           <div className="shop-empty" style={{ marginTop: 28, borderStyle: "solid" }}>
             <PackageSearch aria-hidden="true" />
             <h2>Where's my car?</h2>
-            <p>Your order number is in your confirmation email and in {signedIn ? <Link to="/user/order" style={{ color: "var(--shop-accent)" }}>My Orders</Link> : "My Orders"}.</p>
+            <p>Your order number is in your confirmation email and in <Link to="/user/order" style={{ color: "var(--shop-accent)" }}>My Orders</Link>.</p>
           </div>
         )}
       </div>
@@ -136,12 +138,12 @@ function trackingNote(order: TrackedOrder) {
   if (order.status === "CANCELLED") return "This order is closed. If you think this is a mistake, contact our team with your order number.";
   if (order.status === "DELIVERED") return "Your car has been delivered. Enjoy the drive! You can review it from your account.";
   if (order.status === "SHIPPED") return `Your car is on the way${order.destination ? ` to ${order.destination}` : ""}. Our team will call you before they arrive.`;
-  if (order.status === "PENDING") return "This order is waiting for payment. Sign in and open My Orders to pay for it.";
+  if (order.status === "PENDING") return "This order is waiting for payment. Open My Orders to pay for it.";
   if (order.paymentMethod === "COD") return `Our team will call you to arrange delivery. Please keep ${total} ready to pay in cash.`;
   return "Your payment is confirmed. Our team will call you to arrange delivery.";
 }
 
-function TrackedOrderCard({ order, signedIn }: { order: TrackedOrder; signedIn: boolean }) {
+function TrackedOrderCard({ order }: { order: TrackedOrder }) {
   const cashDue = order.paymentMethod === "COD" && order.paymentStatus === "UNPAID" && order.status !== "CANCELLED";
   return (
     <article className="shop-panel" aria-live="polite">
@@ -180,7 +182,7 @@ function TrackedOrderCard({ order, signedIn }: { order: TrackedOrder; signedIn: 
       </div>
       <p className="track-detail__note">
         <Info aria-hidden="true" />
-        <span>{trackingNote(order)} {signedIn && <Link to="/user/order">Open My Orders</Link>}</span>
+        <span>{trackingNote(order)} <Link to="/user/order">Open My Orders</Link></span>
       </p>
     </article>
   );
