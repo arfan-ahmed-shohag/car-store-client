@@ -71,8 +71,8 @@ export const ordersApi = baseApi.injectEndpoints({
         cache: "no-store",
       }),
     }),
-    /** Public: an order number or phone number, plus the account email. Newest first, at most 10. */
-    trackOrder: builder.mutation<TrackedOrder[], { query: string; email: string }>({
+    /** Signed-in only: one of the caller's own orders by number or phone number. Newest first, at most 10. */
+    trackOrder: builder.mutation<TrackedOrder[], { query: string }>({
       query: (body) => ({ url: "/orders/track", method: "POST", body }),
       transformResponse: unwrap<TrackedOrder[]>,
     }),

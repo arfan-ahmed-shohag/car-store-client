@@ -287,7 +287,7 @@ export interface Order {
   customer?: { id: string; name: string; email: string; phone: string | null };
 }
 
-/** What public order tracking shows: progress and items, not the address or payment details. */
+/** What order tracking shows for one of your own orders: progress and items. */
 export interface TrackedOrder {
   number: string;
   status: OrderStatus;
